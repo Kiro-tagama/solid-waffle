@@ -1,0 +1,40 @@
+# Node.js
+node_modules/
+
+# Log files
+*.log
+
+# Diretórios de build
+dist/
+build/
+
+# Arquivos de ambiente
+.env
+
+# Arquivos de configuração do editor
+.vscode/
+.idea/
+
+# Arquivos temporários
+*.swp
+*.swo
+*~
+
+# Docker
+.docker/
+
+# Arquivos de configuração de dependências
+package-lock.json
+yarn.lock
+
+# Outros arquivos temporários
+*.tmp
+*.bak
+*.swp
+
+# Arquivos do TypeScript
+*.tsbuildinfo
+
+# Arquivos do sistema operacional (macOS/Windows)
+.DS_Store
+Thumbs.db
