@@ -77,7 +77,26 @@ services:
     networks:
       - backend
 
+  mongo:
+    image: mongo:latest
+    container_name: mongo
+    restart: always
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db  # Definição correta do volume
 
+  # Serviço do Redis
+  redis:
+    image: redis:latest
+    container_name: redis
+    restart: always
+    ports:
+      - "6379:6379"
+
+volumes:
+  mongo_data: {}
+  
 networks:
   backend:
     driver: bridge
