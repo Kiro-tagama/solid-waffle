@@ -1,4 +1,4 @@
-version: '3.8'
+version: "3.8"
 
 services:
   user-service:
@@ -7,6 +7,9 @@ services:
       - "5001:5001"
     networks:
       - backend
+    volumes:
+      - ./user-service:/app
+      - /app/node_modules
     environment:
       - NODE_ENV=development
       - PORT=5001
@@ -17,6 +20,9 @@ services:
       - "5002:5002"
     networks:
       - backend
+    volumes:
+      - ./project-service:/app
+      - /app/node_modules
     environment:
       - NODE_ENV=development
       - PORT=5002
@@ -27,6 +33,9 @@ services:
       - "5003:5003"
     networks:
       - backend
+    volumes:
+      - ./task-service:/app
+      - /app/node_modules
     environment:
       - NODE_ENV=development
       - PORT=5003
@@ -37,6 +46,9 @@ services:
       - "5004:5004"
     networks:
       - backend
+    volumes:
+      - ./chat-service:/app
+      - /app/node_modules
     environment:
       - NODE_ENV=development
       - PORT=5004
@@ -47,19 +59,12 @@ services:
       - "5005:5005"
     networks:
       - backend
+    volumes:
+      - ./notification-service:/app
+      - /app/node_modules
     environment:
       - NODE_ENV=development
       - PORT=5005
-
-  # api-gateway:
-  #   build: ./api-gateway
-  #   ports:
-  #     - "5000:5000"
-  #   networks:
-  #     - backend
-  #   environment:
-  #     - NODE_ENV=development
-  #     - PORT=5000
 
   nginx-gateway:
     image: nginx:alpine
@@ -84,19 +89,25 @@ services:
     ports:
       - "27017:27017"
     volumes:
-      - mongo_data:/data/db  # Definição correta do volume
+      - mongo_data:/data/db
+    networks:
+      - backend
 
-  # Serviço do Redis
   redis:
     image: redis:latest
     container_name: redis
     restart: always
     ports:
       - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - backend
 
 volumes:
   mongo_data: {}
-  
+  redis_data: {}
+
 networks:
   backend:
     driver: bridge

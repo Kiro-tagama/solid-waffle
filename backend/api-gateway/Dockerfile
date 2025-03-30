@@ -12,4 +12,4 @@ RUN npm install
 COPY . .
 
 # Rodar o TypeScript com ts-node
-CMD ["npx", "ts-node", "src/app.ts"]
+CMD ["npm", "run", "dev"]
