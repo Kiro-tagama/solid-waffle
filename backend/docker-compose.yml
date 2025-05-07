@@ -9,10 +9,15 @@ services:
       - backend
     volumes:
       - ./user-service:/app
-      - /app/node_modules
+      # Removido node_modules para evitar conflito no WSL e melhorar performance
     environment:
       - NODE_ENV=development
       - PORT=5001
+    deploy:
+      resources:
+        limits:
+          cpus: '0.25' # Limita a 25% de um núcleo
+          memory: 256M
 
   project-service:
     build: ./project-service
@@ -22,10 +27,14 @@ services:
       - backend
     volumes:
       - ./project-service:/app
-      - /app/node_modules
     environment:
       - NODE_ENV=development
       - PORT=5002
+    deploy:
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 256M
 
   task-service:
     build: ./task-service
@@ -35,10 +44,14 @@ services:
       - backend
     volumes:
       - ./task-service:/app
-      - /app/node_modules
     environment:
       - NODE_ENV=development
       - PORT=5003
+    deploy:
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 256M
 
   chat-service:
     build: ./chat-service
@@ -48,10 +61,14 @@ services:
       - backend
     volumes:
       - ./chat-service:/app
-      - /app/node_modules
     environment:
       - NODE_ENV=development
       - PORT=5004
+    deploy:
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 256M
 
   notification-service:
     build: ./notification-service
@@ -61,10 +78,14 @@ services:
       - backend
     volumes:
       - ./notification-service:/app
-      - /app/node_modules
     environment:
       - NODE_ENV=development
       - PORT=5005
+    deploy:
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 128M # Notificação tende a ser menos custosa
 
   nginx-gateway:
     image: nginx:alpine
@@ -81,28 +102,44 @@ services:
       - notification-service
     networks:
       - backend
+    deploy:
+      resources:
+        limits:
+          cpus: '0.10'
+          memory: 64M # Nginx é super leve
+    restart: on-failure # Não manter vivo se não precisar
 
   mongo:
     image: mongo:latest
     container_name: mongo
-    restart: always
     ports:
       - "27017:27017"
     volumes:
       - mongo_data:/data/db
     networks:
       - backend
+    deploy:
+      resources:
+        limits:
+          cpus: '0.50'
+          memory: 384M
+    restart: on-failure
 
   redis:
     image: redis:latest
     container_name: redis
-    restart: always
     ports:
       - "6379:6379"
     volumes:
       - redis_data:/data
     networks:
       - backend
+    deploy:
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 128M
+    restart: on-failure
 
 volumes:
   mongo_data: {}

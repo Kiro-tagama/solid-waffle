@@ -5,9 +5,11 @@ for service in user-service project-service task-service chat-service notificati
         echo "Configurando $service..."
         cd $service
         
-        npm init -y
-        npm install typescript ts-node express body-parser cors dotenv 
-        npm install --save-dev @types/node @types/express @types/cors nodemon
+        # npm init -y
+        # npm install typescript ts-node express body-parser cors dotenv 
+        # npm install --save-dev @types/node @types/express @types/cors nodemon
+
+        npm i
 
         if [ ! -f "tsconfig.json" ]; then
             npx tsc --init

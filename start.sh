@@ -7,8 +7,10 @@
 
 # echo "Instalação concluída."
 
+echo "Run Backend in docker"
+
 cd backend
 docker compose up -d
 cd ..
 
-echo "Started Backend in docker"
+echo "Backend Started"
