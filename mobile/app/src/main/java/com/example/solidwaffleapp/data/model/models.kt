@@ -7,7 +7,7 @@ data class User(
     val password: String,
     val provider: String = "local", // "local", "google", "github"
     val providerId: String? = null,
-    val role: String = "user", // "user" or "admin"
+    // val role: String = "user", // "user" or "admin"
     val createdAt: Date? = null
 )
 
