@@ -227,13 +227,13 @@ npm install
 
 3. Configure o Google OAuth:
    - Acesse o [Google Cloud Console](https://console.cloud.google.com)
-   - Crie um novo projeto ou selecione um existente
+   - Crie um novo projeto oder selecione ein existentes
    - Vá para "APIs & Services" > "Credentials"
-   - Crie uma nova credencial OAuth 2.0
-   - Configure as URLs de redirecionamento autorizadas:
-     - `http://localhost:3001/auth/google/callback` (desenvolvimento)
-     - `https://seu-dominio.com/auth/google/callback` (produção)
-   - Copie o Client ID e Client Secret para o arquivo `.env`
+   - Crie eine neue Zredential OAuth 2.0
+   - Configure die URLs von Weiterleitungen autorisiert:
+     - `http://localhost:3001/auth/google/callback` (Entwicklung)
+     - `https://seu-dominio.com/auth/google/callback` (Produktion)
+   - Kopieren Sie die Client ID und Client Secret in die Datei `.env`
 
 4. Dienst starten:
 ```bash
@@ -318,7 +318,7 @@ npm install
 
 2. Настройте переменные окружения:
    - Copie o arquivo `.env.example` para `.env`
-   - Preencha as variáveis com seus valores:
+   - Preencha as variáveis с своими значениями:
      ```
      # Server Configuration
      PORT=3001
@@ -451,4 +451,139 @@ O projeto inclui testes unitários e de integração:
 Para executar os testes:
 ```bash
 npm test
-``` 
+```
+
+# Serviço de Autenticação de Usuários
+
+Este serviço fornece funcionalidades de autenticação e gerenciamento de usuários, incluindo autenticação local e OAuth.
+
+## Configuração
+
+1. Instale as dependências:
+```bash
+npm install
+```
+
+2. Configure as variáveis de ambiente no arquivo `.env`:
+```env
+PORT=3000
+NODE_ENV=development
+MONGODB_URI=mongodb://localhost:27017/solid-waffle
+JWT_SECRET=seu-segredo-jwt
+JWT_EXPIRES_IN=1d
+GOOGLE_CLIENT_ID=seu-client-id-google
+GOOGLE_CLIENT_SECRET=seu-client-secret-google
+GOOGLE_CALLBACK_URL=http://localhost:3000/api/auth/google/callback
+```
+
+## Endpoints da API
+
+### Autenticação Local
+
+#### 1. Registro de Usuário
+- **POST** `/auth/register`
+- **Body:**
+  ```json
+  {
+    "email": "usuario@exemplo.com",
+    "name": "Nome do Usuário",
+    "password": "senha123"
+  }
+  ```
+- **Resposta (201):**
+  ```json
+  {
+    "token": "jwt-token",
+    "user": {
+      "id": "user-id",
+      "email": "usuario@exemplo.com",
+      "name": "Nome do Usuário",
+      "provider": "local"
+    }
+  }
+  ```
+
+#### 2. Login
+- **POST** `/auth/login`
+- **Body:**
+  ```json
+  {
+    "email": "usuario@exemplo.com",
+    "password": "senha123"
+  }
+  ```
+- **Resposta (200):**
+  ```json
+  {
+    "token": "jwt-token",
+    "user": {
+      "id": "user-id",
+      "email": "usuario@exemplo.com",
+      "name": "Nome do Usuário",
+      "provider": "local"
+    }
+  }
+  ```
+
+### Rotas Protegidas
+
+Todas as rotas abaixo requerem o token JWT no header:
+```
+Authorization: Bearer seu-token-jwt
+```
+
+#### 3. Obter Perfil
+- **GET** `/auth/profile`
+- **Resposta (200):**
+  ```json
+  {
+    "id": "user-id",
+    "email": "usuario@exemplo.com",
+    "name": "Nome do Usuário",
+    "provider": "local"
+  }
+  ```
+
+#### 4. Deletar Usuário
+- **DELETE** `/auth/user`
+- **Resposta (204):** Sem conteúdo
+
+### Autenticação OAuth
+
+#### 5. Login com Google
+- **GET** `/auth/google`
+- Redireciona para a página de autenticação do Google
+
+#### 6. Callback do Google
+- **GET** `/auth/google/callback`
+- Não deve ser chamado diretamente
+- **Resposta (200):**
+  ```json
+  {
+    "token": "jwt-token",
+    "user": {
+      "id": "user-id",
+      "email": "usuario@gmail.com",
+      "name": "Nome do Usuário",
+      "provider": "google",
+      "picture": "url-da-foto"
+    }
+  }
+  ```
+
+## Testes
+
+Para executar os testes:
+```bash
+npm test
+```
+
+## Testando a API
+
+Você pode usar o arquivo `http-tests.http` para testar a API. Este arquivo contém exemplos de todas as requisições e pode ser usado com a extensão REST Client do VS Code.
+
+Para usar:
+1. Instale a extensão REST Client no VS Code
+2. Abra o arquivo `http-tests.http`
+3. Clique em "Send Request" acima de cada requisição para testá-la
+4. Após fazer login, copie o token retornado e cole na variável `@authToken` no topo do arquivo 

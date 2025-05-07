@@ -1,0 +1,39 @@
+### Variáveis de ambiente
+@baseUrl = http://localhost:3000
+@authToken = 
+
+### 1. Registro de novo usuário
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+    "email": "teste@exemplo.com",
+    "name": "Usuário Teste",
+    "password": "senha123"
+}
+
+### 2. Login do usuário
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+    "email": "teste@exemplo.com",
+    "password": "senha123"
+}
+
+### 3. Obter perfil do usuário (requer autenticação)
+GET {{baseUrl}}/auth/profile
+Authorization: Bearer {{authToken}}
+
+### 4. Deletar usuário (requer autenticação)
+DELETE {{baseUrl}}/auth/user
+Authorization: Bearer {{authToken}}
+
+### 5. Autenticação com Google
+GET {{baseUrl}}/auth/google
+
+### 6. Callback do Google (não deve ser chamado diretamente)
+GET {{baseUrl}}/auth/google/callback
+
+### 7. Verificar status do serviço
+GET {{baseUrl}}/ 
