@@ -19,12 +19,37 @@ npm install
 ```
 
 2. Configure as variáveis de ambiente:
-```bash
-cp .env.example .env
-```
-Edite o arquivo `.env` com suas credenciais do Google OAuth.
+   - Copie o arquivo `.env.example` para `.env`
+   - Preencha as variáveis com seus valores:
+     ```
+     # Server Configuration
+     PORT=3001
+     NODE_ENV=development
 
-3. Inicie o serviço:
+     # MongoDB Configuration
+     MONGODB_URI=mongodb://localhost:27017/user-service
+     MONGODB_TEST_URI=mongodb://localhost:27017/user-service-test
+
+     # JWT Configuration
+     JWT_SECRET=your-super-secret-jwt-key-change-in-production
+
+     # Google OAuth Configuration
+     GOOGLE_CLIENT_ID=your-google-client-id
+     GOOGLE_CLIENT_SECRET=your-google-client-secret
+     GOOGLE_CALLBACK_URL=http://localhost:3001/auth/google/callback
+     ```
+
+3. Configure o Google OAuth:
+   - Acesse o [Google Cloud Console](https://console.cloud.google.com)
+   - Crie um novo projeto ou selecione um existente
+   - Vá para "APIs & Services" > "Credentials"
+   - Crie uma nova credencial OAuth 2.0
+   - Configure as URLs de redirecionamento autorizadas:
+     - `http://localhost:3001/auth/google/callback` (desenvolvimento)
+     - `https://seu-dominio.com/auth/google/callback` (produção)
+   - Copie o Client ID e Client Secret para o arquivo `.env`
+
+4. Inicie o serviço:
 ```bash
 npm run dev
 ```
@@ -56,12 +81,37 @@ npm install
 ```
 
 2. Configure environment variables:
-```bash
-cp .env.example .env
-```
-Edit the `.env` file with your Google OAuth credentials.
+   - Copie o arquivo `.env.example` para `.env`
+   - Preencha as variáveis com seus valores:
+     ```
+     # Server Configuration
+     PORT=3001
+     NODE_ENV=development
 
-3. Start the service:
+     # MongoDB Configuration
+     MONGODB_URI=mongodb://localhost:27017/user-service
+     MONGODB_TEST_URI=mongodb://localhost:27017/user-service-test
+
+     # JWT Configuration
+     JWT_SECRET=your-super-secret-jwt-key-change-in-production
+
+     # Google OAuth Configuration
+     GOOGLE_CLIENT_ID=your-google-client-id
+     GOOGLE_CLIENT_SECRET=your-google-client-secret
+     GOOGLE_CALLBACK_URL=http://localhost:3001/auth/google/callback
+     ```
+
+3. Configure o Google OAuth:
+   - Acesse o [Google Cloud Console](https://console.cloud.google.com)
+   - Crie um novo projeto ou selecione um existente
+   - Vá para "APIs & Services" > "Credentials"
+   - Crie uma nova credencial OAuth 2.0
+   - Configure as URLs de redirecionamento autorizadas:
+     - `http://localhost:3001/auth/google/callback` (desenvolvimento)
+     - `https://seu-dominio.com/auth/google/callback` (produção)
+   - Copie o Client ID e Client Secret para o arquivo `.env`
+
+4. Start the service:
 ```bash
 npm run dev
 ```
@@ -93,13 +143,37 @@ npm install
 ```
 
 2. 配置环境变量 (Configure environment variables):
-```bash
-cp .env.example .env
-```
-使用您的 Google OAuth 凭据编辑 `.env` 文件。
-(Edit the `.env` file with your Google OAuth credentials)
+   - Copie o arquivo `.env.example` para `.env`
+   - Preencha as variáveis com seus valores:
+     ```
+     # Server Configuration
+     PORT=3001
+     NODE_ENV=development
 
-3. 启动服务 (Start the service):
+     # MongoDB Configuration
+     MONGODB_URI=mongodb://localhost:27017/user-service
+     MONGODB_TEST_URI=mongodb://localhost:27017/user-service-test
+
+     # JWT Configuration
+     JWT_SECRET=your-super-secret-jwt-key-change-in-production
+
+     # Google OAuth Configuration
+     GOOGLE_CLIENT_ID=your-google-client-id
+     GOOGLE_CLIENT_SECRET=your-google-client-secret
+     GOOGLE_CALLBACK_URL=http://localhost:3001/auth/google/callback
+     ```
+
+3. 配置 Google OAuth:
+   - Acesse o [Google Cloud Console](https://console.cloud.google.com)
+   - Crie um novo projeto ou selecione um existente
+   - Vá para "APIs & Services" > "Credentials"
+   - Crie uma nova credencial OAuth 2.0
+   - Configure as URLs de redirecionamento autorizadas:
+     - `http://localhost:3001/auth/google/callback` (desenvolvimento)
+     - `https://seu-dominio.com/auth/google/callback` (produção)
+   - Copie o Client ID e Client Secret para o arquivo `.env`
+
+4. 启动服务 (Start the service):
 ```bash
 npm run dev
 ```
@@ -131,12 +205,37 @@ npm install
 ```
 
 2. Umgebungsvariablen konfigurieren:
-```bash
-cp .env.example .env
-```
-Bearbeiten Sie die `.env`-Datei mit Ihren Google OAuth-Anmeldeinformationen.
+   - Copie o arquivo `.env.example` para `.env`
+   - Preencha as variáveis com seus valores:
+     ```
+     # Server Configuration
+     PORT=3001
+     NODE_ENV=development
 
-3. Dienst starten:
+     # MongoDB Configuration
+     MONGODB_URI=mongodb://localhost:27017/user-service
+     MONGODB_TEST_URI=mongodb://localhost:27017/user-service-test
+
+     # JWT Configuration
+     JWT_SECRET=your-super-secret-jwt-key-change-in-production
+
+     # Google OAuth Configuration
+     GOOGLE_CLIENT_ID=your-google-client-id
+     GOOGLE_CLIENT_SECRET=your-google-client-secret
+     GOOGLE_CALLBACK_URL=http://localhost:3001/auth/google/callback
+     ```
+
+3. Configure o Google OAuth:
+   - Acesse o [Google Cloud Console](https://console.cloud.google.com)
+   - Crie um novo projeto ou selecione um existente
+   - Vá para "APIs & Services" > "Credentials"
+   - Crie uma nova credencial OAuth 2.0
+   - Configure as URLs de redirecionamento autorizadas:
+     - `http://localhost:3001/auth/google/callback` (desenvolvimento)
+     - `https://seu-dominio.com/auth/google/callback` (produção)
+   - Copie o Client ID e Client Secret para o arquivo `.env`
+
+4. Dienst starten:
 ```bash
 npm run dev
 ```
@@ -168,10 +267,25 @@ npm install
 ```
 
 2. Variabiles ambientes configura:
-```bash
-cp .env.example .env
-```
-Edita file `.env` cum tuis testimoniis Google OAuth.
+   - Copie o arquivo `.env.example` para `.env`
+   - Preencha as variáveis com seus valores:
+     ```
+     # Server Configuration
+     PORT=3001
+     NODE_ENV=development
+
+     # MongoDB Configuration
+     MONGODB_URI=mongodb://localhost:27017/user-service
+     MONGODB_TEST_URI=mongodb://localhost:27017/user-service-test
+
+     # JWT Configuration
+     JWT_SECRET=your-super-secret-jwt-key-change-in-production
+
+     # Google OAuth Configuration
+     GOOGLE_CLIENT_ID=your-google-client-id
+     GOOGLE_CLIENT_SECRET=your-google-client-secret
+     GOOGLE_CALLBACK_URL=http://localhost:3001/auth/google/callback
+     ```
 
 3. Servitium incipe:
 ```bash
@@ -203,10 +317,25 @@ npm install
 ```
 
 2. Настройте переменные окружения:
-```bash
-cp .env.example .env
-```
-Отредактируйте файл `.env` с вашими учетными данными Google OAuth.
+   - Copie o arquivo `.env.example` para `.env`
+   - Preencha as variáveis com seus valores:
+     ```
+     # Server Configuration
+     PORT=3001
+     NODE_ENV=development
+
+     # MongoDB Configuration
+     MONGODB_URI=mongodb://localhost:27017/user-service
+     MONGODB_TEST_URI=mongodb://localhost:27017/user-service-test
+
+     # JWT Configuration
+     JWT_SECRET=your-super-secret-jwt-key-change-in-production
+
+     # Google OAuth Configuration
+     GOOGLE_CLIENT_ID=your-google-client-id
+     GOOGLE_CLIENT_SECRET=your-google-client-secret
+     GOOGLE_CALLBACK_URL=http://localhost:3001/auth/google/callback
+     ```
 
 3. Запустите сервис:
 ```bash
@@ -218,3 +347,108 @@ npm run dev
 - `GET /auth/google/callback` - Callback для Google OAuth
 - `GET /profile` - Защищенный маршрут, требующий JWT
 - `GET /` - Проверка работоспособности сервиса 
+
+## User Service
+
+Serviço de autenticação e gerenciamento de usuários com suporte a OAuth e JWT.
+
+## Configuração do Ambiente
+
+1. Instale as dependências:
+```bash
+npm install
+```
+
+2. Configure as variáveis de ambiente:
+   - Copie o arquivo `.env.example` para `.env`
+   - Preencha as variáveis com seus valores:
+     ```
+     # Server Configuration
+     PORT=3001
+     NODE_ENV=development
+
+     # MongoDB Configuration
+     MONGODB_URI=mongodb://localhost:27017/user-service
+     MONGODB_TEST_URI=mongodb://localhost:27017/user-service-test
+
+     # JWT Configuration
+     JWT_SECRET=your-super-secret-jwt-key-change-in-production
+
+     # Google OAuth Configuration
+     GOOGLE_CLIENT_ID=your-google-client-id
+     GOOGLE_CLIENT_SECRET=your-google-client-secret
+     GOOGLE_CALLBACK_URL=http://localhost:3001/auth/google/callback
+     ```
+
+3. Configure o Google OAuth:
+   - Acesse o [Google Cloud Console](https://console.cloud.google.com)
+   - Crie um novo projeto ou selecione um existente
+   - Vá para "APIs & Services" > "Credentials"
+   - Crie uma nova credencial OAuth 2.0
+   - Configure as URLs de redirecionamento autorizadas:
+     - `http://localhost:3001/auth/google/callback` (desenvolvimento)
+     - `https://seu-dominio.com/auth/google/callback` (produção)
+   - Copie o Client ID e Client Secret para o arquivo `.env`
+
+4. Inicie o serviço:
+```bash
+npm run dev
+```
+
+### Endpoints
+- `GET /auth/google` - Inicia o processo de autenticação Google
+- `GET /auth/google/callback` - Callback do Google OAuth
+- `GET /profile` - Rota protegida que requer JWT
+- `GET /` - Health check do serviço
+
+## Executando o Serviço
+
+### Desenvolvimento
+```bash
+npm run dev
+```
+
+### Produção
+```bash
+npm run build
+npm start
+```
+
+### Testes
+```bash
+npm test
+```
+
+## Endpoints da API
+
+### Autenticação Local
+- `POST /auth/register` - Registro de novo usuário
+- `POST /auth/login` - Login com email/senha
+
+### Autenticação OAuth
+- `GET /auth/google` - Iniciar autenticação Google
+- `GET /auth/google/callback` - Callback do Google OAuth
+
+### Perfil do Usuário
+- `GET /auth/profile` - Obter perfil do usuário (requer autenticação)
+- `DELETE /auth/user` - Deletar usuário (requer autenticação)
+
+## Segurança
+
+- Todas as senhas são hasheadas usando bcrypt
+- Tokens JWT são usados para autenticação
+- Suporte a autenticação OAuth 2.0
+- Validação de dados de entrada
+- Proteção contra ataques comuns (CSRF, XSS, etc.)
+
+## Testes
+
+O projeto inclui testes unitários e de integração:
+- Testes do serviço de usuário
+- Testes das rotas de autenticação
+- Testes de integração com MongoDB
+
+Para executar os testes:
+```bash
+npm test
+``` 

@@ -6,7 +6,7 @@ const UserSchema = new mongoose.Schema({
   password: { type: String, required: true }, // Hash da senha
   provider: { type: String, enum: ["local", "google", "github"], default: "local" },
   providerId: { type: String }, // Para OAuth
-  role: { type: String, enum: ["user", "admin"], default: "user" },
+  // role: { type: String, enum: ["user", "admin"], default: "user" },
   createdAt: { type: Date, default: Date.now },
 });
 
