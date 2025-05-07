@@ -132,17 +132,229 @@ npm run test
 
 ---
 
-## 📌 Roadmap
+## 📌 Tasks
 
-- [x] Project/task structure
-- [ ] OAuth login with JWT
-- [ ] Real-time chat
-- [ ] Notifications (via Redis queue)
-- [ ] CI/CD pipeline
-- [ ] Swagger documentation
+### User Service
+- [x] Configuração inicial do projeto
+  - [x] Estrutura de pastas
+  - [x] TypeScript e dependências
+  - [x] Configuração do MongoDB
+- [x] Autenticação
+  - [x] Implementação do JWT
+  - [x] Integração com Google OAuth
+  - [x] Middleware de autenticação
+- [x] Gerenciamento de Usuários
+  - [x] CRUD de usuários
+  - [x] Validação de dados
+  - [x] Hash de senhas
+
+### Project Service
+- [x] Configuração inicial
+  - [x] Estrutura do projeto
+  - [x] MongoDB e TypeScript
+  - [x] Integração com User Service
+- [x] Gerenciamento de Projetos
+  - [x] CRUD de projetos
+  - [x] Gerenciamento de membros
+  - [x] Permissões e roles
+- [x] Integrações
+  - [x] WebSocket para atualizações
+  - [x] Notificações de mudanças
+
+### Task Service
+- [x] Configuração inicial
+  - [x] Estrutura do projeto
+  - [x] MongoDB e TypeScript
+  - [x] Integração com Project Service
+- [x] Gerenciamento de Tarefas
+  - [x] CRUD de tarefas
+  - [x] Sistema de prioridades
+  - [x] Atribuição de responsáveis
+- [x] Funcionalidades
+  - [x] Filtros e busca
+  - [x] Ordenação
+  - [x] Status e progresso
+
+### API Gateway
+- [ ] Configuração inicial
+  - [ ] Estrutura do projeto
+  - [ ] Express.js e TypeScript
+  - [ ] Configuração do Nginx
+- [ ] Roteamento
+  - [ ] Rotas para User Service
+  - [ ] Rotas para Project Service
+  - [ ] Rotas para Task Service
+  - [ ] Rotas para Chat Service
+- [ ] Segurança
+  - [ ] Validação de JWT
+  - [ ] Rate limiting
+  - [ ] CORS
+  - [ ] Headers de segurança
+
+### Chat Service
+- [ ] Configuração inicial
+  - [ ] Estrutura do projeto
+  - [ ] WebSocket e TypeScript
+  - [ ] Redis para pub/sub
+- [ ] Funcionalidades de Chat
+  - [ ] Salas por projeto
+  - [ ] Histórico de mensagens
+  - [ ] Notificações em tempo real
+- [ ] Integrações
+  - [ ] Sistema de notificações
+  - [ ] Cache de mensagens
+
+### Notification Service
+- [ ] Configuração inicial
+  - [ ] Estrutura do projeto
+  - [ ] Redis e TypeScript
+  - [ ] WebSocket para notificações
+- [ ] Sistema de Notificações
+  - [ ] Notificações em tempo real
+  - [ ] Notificações push
+  - [ ] Preferências de notificação
+- [ ] Integrações
+  - [ ] Firebase Cloud Messaging
+  - [ ] Email notifications
+
+### Infraestrutura
+- [ ] Docker
+  - [ ] Configuração dos containers
+  - [ ] Docker Compose
+  - [ ] Volumes e networks
+- [ ] CI/CD
+  - [ ] GitHub Actions
+  - [ ] Testes automatizados
+  - [ ] Deploy automático
+- [ ] Monitoramento
+  - [ ] Logs centralizados
+  - [ ] Métricas de performance
+  - [ ] Alertas
 
 ---
 
-## 📄 License
+## 🚀 Como Executar
 
-MIT © 2025 Rodrigo Lopes
+### Pré-requisitos
+- Node.js 18+
+- MongoDB
+- Redis (para Chat e Notification Services)
+- Docker (opcional)
+
+### Instalação
+
+1. Clone o repositório
+```bash
+git clone https://github.com/seu-usuario/solid-waffle.git
+cd solid-waffle/backend
+```
+
+2. Instale as dependências de cada serviço
+```bash
+# User Service
+cd user-service
+npm install
+
+# Project Service
+cd ../project-service
+npm install
+
+# Task Service
+cd ../task-service
+npm install
+```
+
+3. Configure as variáveis de ambiente
+Crie um arquivo `.env` em cada serviço com as seguintes variáveis:
+
+```env
+# User Service
+PORT=3001
+MONGODB_URI=mongodb://localhost:27017/user-service
+JWT_SECRET=seu-secret-aqui
+GOOGLE_CLIENT_ID=seu-client-id
+GOOGLE_CLIENT_SECRET=seu-client-secret
+
+# Project Service
+PORT=3002
+MONGODB_URI=mongodb://localhost:27017/project-service
+JWT_SECRET=seu-secret-aqui
+
+# Task Service
+PORT=3003
+MONGODB_URI=mongodb://localhost:27017/task-service
+JWT_SECRET=seu-secret-aqui
+```
+
+4. Inicie os serviços
+```bash
+# User Service
+cd user-service
+npm run dev
+
+# Project Service
+cd ../project-service
+npm run dev
+
+# Task Service
+cd ../task-service
+npm run dev
+```
+
+## 📚 Documentação da API
+
+### User Service (Porta 3001)
+- `POST /api/auth/register` - Registro de usuário
+- `POST /api/auth/login` - Login com email/senha
+- `POST /api/auth/google` - Login com Google
+- `GET /api/users/me` - Obter perfil do usuário
+- `PUT /api/users/me` - Atualizar perfil
+
+### Project Service (Porta 3002)
+- `POST /api/projects` - Criar projeto
+- `GET /api/projects` - Listar projetos
+- `GET /api/projects/:id` - Obter projeto
+- `PUT /api/projects/:id` - Atualizar projeto
+- `DELETE /api/projects/:id` - Deletar projeto
+- `POST /api/projects/:id/members` - Adicionar membro
+- `DELETE /api/projects/:id/members` - Remover membro
+
+### Task Service (Porta 3003)
+- `POST /api/tasks` - Criar tarefa
+- `GET /api/tasks` - Listar tarefas
+- `GET /api/tasks/:id` - Obter tarefa
+- `PUT /api/tasks/:id` - Atualizar tarefa
+- `DELETE /api/tasks/:id` - Deletar tarefa
+- `PATCH /api/tasks/:id/status` - Atualizar status
+- `PATCH /api/tasks/:id/assign` - Atribuir tarefa
+
+## 🔒 Segurança
+
+- Autenticação JWT
+- Validação de dados
+- Sanitização de inputs
+- Rate limiting
+- CORS configurado
+- Headers de segurança
+
+## 🧪 Testes
+
+Para executar os testes de cada serviço:
+
+```bash
+# User Service
+cd user-service
+npm test
+
+# Project Service
+cd ../project-service
+npm test
+
+# Task Service
+cd ../task-service
+npm test
+```
+
+## 📝 Licença
+
+Este projeto está sob a licença MIT. Veja o arquivo [LICENSE](LICENSE) para mais detalhes.

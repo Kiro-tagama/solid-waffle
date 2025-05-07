@@ -1,20 +1,32 @@
 import express from 'express';
+import mongoose from 'mongoose';
 import cors from 'cors';
-import bodyParser from 'body-parser';
 import dotenv from 'dotenv';
+import taskRoutes from './routes/taskRoutes';
 
 dotenv.config();
 
 const app = express();
-const port = process.env.PORT || 3003;
 
+// Middleware
 app.use(cors());
-app.use(bodyParser.json());
+app.use(express.json());
 
-app.get('/', (req, res) => {
-  res.send('Task Service is running');
+// Conexão com MongoDB
+mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/task-service')
+  .then(() => console.log('Conectado ao MongoDB'))
+  .catch((error) => console.error('Erro ao conectar ao MongoDB:', error));
+
+// Rotas
+app.use('/api/tasks', taskRoutes);
+
+// Tratamento de erros
+app.use((err: Error, req: express.Request, res: express.Response, next: express.NextFunction) => {
+  console.error(err.stack);
+  res.status(500).json({ message: 'Erro interno do servidor' });
 });
 
-app.listen(port, () => {
-  console.log(`Task service is running on port ${port}`);
+const PORT = process.env.PORT || 3002;
+app.listen(PORT, () => {
+  console.log(`Task Service rodando na porta ${PORT}`);
 });
