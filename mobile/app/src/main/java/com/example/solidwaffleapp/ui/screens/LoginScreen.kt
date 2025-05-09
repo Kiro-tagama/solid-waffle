@@ -1,39 +1,77 @@
 package com.example.solidwaffleapp.ui.screens
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 
 // Estado da tela de login
 data class LoginState(
+    val isLogin: Boolean = true,
+    val name: String = "",
     val email: String = "",
     val password: String = "",
     val isLoading: Boolean = false,
-    val error: String? = null
+    val error: String? = null,
+    val loginSuccess: Boolean = false
 )
 
 // Eventos que podem ocorrer na tela de login
 sealed class LoginEvent {
+    data class NameChanged(val name: String) : LoginEvent()
     data class EmailChanged(val email: String) : LoginEvent()
     data class PasswordChanged(val password: String) : LoginEvent()
+    object AltForm : LoginEvent()
     object LoginClicked : LoginEvent()
     object GoogleLoginClicked : LoginEvent()
 }
 
+@Preview(name = "LoginScreen Login")
+@Composable
+fun LoginScreenWithStatePreview() {
+    val sampleState = LoginState(
+        isLogin = true,
+        name = "John Doe",
+        email = "teste@example.com",
+        password = "password123",
+        isLoading = false,
+        error = null
+    )
+    LoginScreen(
+        state = sampleState,
+        onLoginSuccess = {},
+        onEvent = {}
+    )
+}
+@Preview(name = "LoginScreen Register")
+@Composable
+fun LoginScreenRegisterWithStatePreview() {
+    val sampleState = LoginState(
+        isLogin = false,
+        name = "John Doe",
+        email = "teste@example.com",
+        password = "password123",
+        isLoading = false,
+        error = null
+    )
+    LoginScreen(
+        state = sampleState,
+        onLoginSuccess = {},
+        onEvent = {}
+    )
+}
+
 @Composable
 fun LoginScreen(
-    // Estado atual da tela
     state: LoginState,
-    // Callback para quando o usuário fizer login com sucesso
     onLoginSuccess: () -> Unit,
-    // Callback para quando ocorrer um evento na tela
     onEvent: (LoginEvent) -> Unit
 ) {
-    // Surface é um container básico do Material Design
     Surface(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background
@@ -55,6 +93,21 @@ fun LoginScreen(
 
             Spacer(modifier = Modifier.height(32.dp))
 
+            // Campo de name
+            if (!state.isLogin) {
+                OutlinedTextField(
+                    value = state.name,
+                    onValueChange = { onEvent(LoginEvent.NameChanged(it)) },
+                    label = { Text("Name") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    isError = state.error != null,
+                    enabled = !state.isLogin
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
+            }
+
             // Campo de email
             OutlinedTextField(
                 value = state.email,
@@ -62,7 +115,8 @@ fun LoginScreen(
                 label = { Text("Email") },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
-                isError = state.error != null
+                isError = state.error != null,
+                enabled = !state.isLogin
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -75,7 +129,8 @@ fun LoginScreen(
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
-                isError = state.error != null
+                isError = state.error != null,
+                enabled = !state.isLogin
             )
 
             // Mensagem de erro
@@ -104,7 +159,25 @@ fun LoginScreen(
                         color = MaterialTheme.colorScheme.onPrimary
                     )
                 } else {
-                    Text("Entrar")
+                    Text(if(state.isLogin)"Entrar" else "Registrar-se")
+                }
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+            
+            // altern between login and register
+            Row(
+                modifier = Modifier.fillMaxWidth(), // Ocupa a largura máxima para que o alinhamento horizontal funcione
+                horizontalArrangement = Arrangement.Center, // Centraliza horizontalmente o conteúdo da Row
+                verticalAlignment = Alignment.CenterVertically // Centraliza verticalmente o conteúdo da Row
+            ) {
+                Text(text = if (state.isLogin) "Não tem uma conta? " else "Já tem uma conta? ")
+                TextButton(
+                    contentPadding = PaddingValues(2.dp),
+                    onClick = { onEvent(LoginEvent.AltForm) },
+                    enabled = !state.isLoading
+                ) {
+                    Text(text = if (state.isLogin) "Registre-se" else "Logar-se")
                 }
             }
 

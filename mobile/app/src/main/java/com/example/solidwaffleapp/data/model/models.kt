@@ -1,5 +1,7 @@
 package com.example.solidwaffleapp.data.model
 
+import java.util.Date
+
 data class User(
     val id: String? = null,
     val name: String,

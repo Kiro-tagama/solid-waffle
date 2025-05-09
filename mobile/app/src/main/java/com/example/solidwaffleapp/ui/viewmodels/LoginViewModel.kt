@@ -4,83 +4,72 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.solidwaffleapp.ui.screens.LoginEvent
 import com.example.solidwaffleapp.ui.screens.LoginState
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class LoginViewModel : ViewModel() {
-    // Estado privado que pode ser modificado apenas dentro do ViewModel
+
     private val _state = MutableStateFlow(LoginState())
-    
-    // Estado público que pode ser observado pela UI
     val state: StateFlow<LoginState> = _state.asStateFlow()
 
-    // Função para lidar com eventos da UI
+    private val _navigationEvents = Channel<NavigationEvent>()
+    val navigationEvents = _navigationEvents.receiveAsFlow()
+
+    sealed class NavigationEvent {
+        object NavigateToHome : NavigationEvent()
+    }
+
     fun onEvent(event: LoginEvent) {
         when (event) {
-            is LoginEvent.EmailChanged -> {
-                _state.update { it.copy(email = event.email) }
-            }
-            is LoginEvent.PasswordChanged -> {
-                _state.update { it.copy(password = event.password) }
-            }
-            is LoginEvent.LoginClicked -> {
-                login()
-            }
-            is LoginEvent.GoogleLoginClicked -> {
-                loginWithGoogle()
-            }
+            is LoginEvent.EmailChanged -> updateState { copy(email = event.email) }
+            is LoginEvent.NameChanged -> updateState { copy(name = event.name) }
+            is LoginEvent.PasswordChanged -> updateState { copy(password = event.password) }
+            is LoginEvent.AltForm -> updateState { copy(isLogin = !isLogin) }
+            is LoginEvent.LoginClicked -> login()
+            is LoginEvent.GoogleLoginClicked -> loginWithGoogle()
         }
     }
 
-    // Função para fazer login com email e senha
+    private fun updateState(transform: LoginState.() -> LoginState) {
+        _state.update { it.transform() }
+    }
+
+    private suspend fun navigate(event: NavigationEvent) {
+        _navigationEvents.send(event)
+    }
+
     private fun login() {
         viewModelScope.launch {
-            try {
-                // Atualiza o estado para mostrar o loading
-                _state.update { it.copy(isLoading = true, error = null) }
+            updateState { copy(isLoading = true, error = null) }
 
-                // TODO: Implementar chamada à API de login
-                // Por enquanto, apenas simula um delay
-                kotlinx.coroutines.delay(1000)
-
-                // Simula um erro para teste
-                throw Exception("Credenciais inválidas")
-
-            } catch (e: Exception) {
-                // Em caso de erro, atualiza o estado com a mensagem de erro
-                _state.update { 
-                    it.copy(
-                        isLoading = false,
-                        error = e.message ?: "Erro ao fazer login"
-                    )
-                }
+            runCatching {
+                delay(1000)
+                updateState { copy(loginSuccess = true) }
+                navigate(NavigationEvent.NavigateToHome)
+            }.onSuccess {
+                updateState { copy(isLoading = false, error = null) }
+            }.onFailure {
+                updateState { copy(isLoading = false, error = it.message ?: "Erro ao fazer login") }
             }
         }
     }
 
-    // Função para fazer login com Google
     private fun loginWithGoogle() {
         viewModelScope.launch {
-            try {
-                _state.update { it.copy(isLoading = true, error = null) }
+            updateState { copy(isLoading = true, error = null) }
 
-                // TODO: Implementar autenticação com Google
-                kotlinx.coroutines.delay(1000)
-
-                // Simula um erro para teste
+            runCatching {
+                delay(1000)
                 throw Exception("Erro ao conectar com Google")
-
-            } catch (e: Exception) {
-                _state.update { 
-                    it.copy(
-                        isLoading = false,
-                        error = e.message ?: "Erro ao fazer login com Google"
-                    )
-                }
+            }.onFailure {
+                updateState { copy(isLoading = false, error = it.message ?: "Erro com Google") }
             }
         }
     }
-} 
+}
