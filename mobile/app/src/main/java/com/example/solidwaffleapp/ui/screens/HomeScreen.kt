@@ -1,5 +1,7 @@
 package com.example.solidwaffleapp.ui.screens
 
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -29,11 +31,11 @@ fun HomeScreenPreview() {
 }
 
 @Composable
-fun HomeScreen() {
+fun HomeScreen(navController: NavController? = null) {
     val mockProjects = listOf(
-        Project(name = "Projeto 1", owner = "Rodrigo", description = "Teste de WebSocket"),
-        Project(name = "Projeto 2", owner = "Ana", description = "App com Compose"),
-        Project(name = "Projeto 2", owner = "Ana", description = "App com Compose"),
+        Project(id = "1", name = "Projeto 1", owner = "Rodrigo", description = "Teste de WebSocket"),
+        Project(id = "2", name = "Projeto 2", owner = "Ana", description = "App com Compose"),
+        Project(id = "3", name = "Projeto 2", owner = "Ana", description = "App com Compose"),
         Project(name = "Projeto 2", owner = "Ana", description = "App com Compose"),
         Project(name = "Projeto 2", owner = "Ana", description = "App com Compose"),
         Project(name = "Projeto 2", owner = "Ana", description = "App com Compose"),
@@ -63,7 +65,13 @@ fun HomeScreen() {
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 items(mockProjects) { project ->
-                    CardProject(project = project)
+                    CardProject(
+                        project = project, 
+                        onClick = {
+                            if (navController != null) {
+                                navController.navigate("task/$it")
+                            }
+                        })
                 }
             }
             Spacer(modifier = Modifier.height(16.dp))
@@ -76,13 +84,19 @@ fun HomeScreen() {
 }
 
 @Composable
-fun CardProject(project: Project) {
+fun CardProject(project: Project,onClick: (String) -> Unit = {}) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
+            //.border(
+                //width = 0.0.dp,
+                //shape = MaterialTheme.shapes.medium,
+                //color = MaterialTheme.colorScheme.primary
+            //)
+            .clickable { onClick(project.id) }
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(text = project.name, style = MaterialTheme.typography.titleMedium)
+            Text(text = project.name, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleMedium)
             Spacer(modifier = Modifier.height(4.dp))
             project.description?.let {
                 Text(text = it, style = MaterialTheme.typography.bodyMedium)

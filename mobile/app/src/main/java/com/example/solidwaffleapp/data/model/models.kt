@@ -20,7 +20,7 @@ data class SessionData(
 )
 
 data class Project(
-    val id: String? = null,
+    val id: String = "testId",
     val name: String,
     val description: String? = null,
     val owner: String, // User ID
@@ -28,13 +28,19 @@ data class Project(
     val createdAt: Date? = null
 )
 
+enum class TaskStatus {
+    TODO,
+    IN_PROGRESS,
+    DONE
+}
+
 data class Task(
     val id: String? = null,
     val title: String,
-    val description: String? = null,
+    val description: String = "",
     val projectId: String, // Project ID
     val assignedTo: String? = null, // User ID
-    val status: String = "todo", // "todo", "in-progress", "done"
+    val status: TaskStatus, // "todo", "in-progress", "done"
     val dueDate: Date? = null,
     val createdAt: Date? = null
 )
