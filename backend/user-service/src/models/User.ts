@@ -6,9 +6,7 @@ export interface IUser extends Document {
     password?: string;
     provider: string;
     providerId?: string;
-    picture?: string;
     createdAt: Date;
-    updatedAt: Date;
 }
 
 const UserSchema = new mongoose.Schema({
@@ -36,11 +34,10 @@ const UserSchema = new mongoose.Schema({
         type: String,
         sparse: true
     },
-    picture: {
-        type: String
+    createdAt: {
+        type: Date,
+        default: Date.now
     }
-}, {
-    timestamps: true
 });
 
 // Índices para melhorar performance
