@@ -44,7 +44,6 @@ erDiagram
     Message {
         string id
         string senderId
-        string receiverId
         string content
         string projectId
         date createdAt

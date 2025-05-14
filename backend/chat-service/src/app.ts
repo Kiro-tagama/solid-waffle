@@ -3,12 +3,12 @@ import cors from 'cors';
 import bodyParser from 'body-parser';
 import dotenv from 'dotenv';
 import { createServer } from 'http';
-import { WebSocketServer } from 'ws';
+import { WebSocketServer, WebSocket } from 'ws';
 
 dotenv.config();
 
 const app = express();
-const port = process.env.PORT || 3004;
+const port: number = Number(process.env.PORT || 3004);
 
 // Configurações básicas do Express
 app.use(cors());
@@ -18,84 +18,140 @@ app.use(bodyParser.json());
 app.get('/', (req, res) => {
   res.send('Chat Service is running');
 });
+app.get('/site-test', (req, res) => {
+  res.sendFile(__dirname + '/index.html');
+});
 
 // Servidor HTTP para a API
 const httpServer = createServer(app);
 
-// Servidor WebSocket separado
+// Augment WebSocket type to include currentProject for instances
+interface ExtendedWebSocket extends WebSocket {
+  currentProject?: string;
+}
+
+// Servidor WebSocket separado - No generic type needed here for wss itself
 const wss = new WebSocketServer({ server: httpServer });
 console.log(`WebSocket server is running on port ${port}`);
 
 // Armazenar mensagens por sala
-const chatRooms = new Map<string, string[]>();
+const chatRoomMessages = new Map<string, Message[]>();
 
-wss.on('connection', (ws) => {
-  console.log('Client connected');
+type Message = {
+  type: string;
+  sender: string;
+  content: string;
+  project: string;
+  createdAt: string;
+}
 
-  ws.on('message', (message) => {
+wss.on('connection', (wsInstance) => {
+  const ws = wsInstance as ExtendedWebSocket; // Assert type for this specific instance
+
+  ws.on('message', (incomingMessageData) => {
+    const SERVER_INSTANCE_PORT_STRING = process.env.PORT || "unknown_port";
+    console.log(`\n[Port ${SERVER_INSTANCE_PORT_STRING}, Client ${wsInstance.toString().slice(-6)}] Raw message received: ${incomingMessageData}`);
+
     try {
-      const data = JSON.parse(message.toString());
-      console.log('Received:', data);
+      const messageString = incomingMessageData.toString();
+      const parsedMessage: Message = JSON.parse(messageString);
+      console.log(`[Port ${SERVER_INSTANCE_PORT_STRING}, Client ${wsInstance.toString().slice(-6)}] Parsed message:`, parsedMessage);
 
-      // Se for uma mensagem de chat
-      if (data.type === 'chat' && data.room && data.message) {
-        // Inicializa a sala se não existir
-        if (!chatRooms.has(data.room)) {
-          chatRooms.set(data.room, []);
+      if (parsedMessage.type === "chat" && parsedMessage.project && parsedMessage.sender && parsedMessage.content) {
+        const previousProject = ws.currentProject;
+        ws.currentProject = parsedMessage.project;
+
+        // Store the new message
+        if (!chatRoomMessages.has(ws.currentProject)) {
+          chatRoomMessages.set(ws.currentProject, []);
+        }
+        // Avoid duplicating the message in history if it's already being added.
+        // This check is more relevant if history could be sent multiple times for the same message.
+        const roomMessages = chatRoomMessages.get(ws.currentProject)!;
+        if (!roomMessages.find(msg => msg.createdAt === parsedMessage.createdAt && msg.sender === parsedMessage.sender && msg.content === parsedMessage.content)) {
+          roomMessages.push(parsedMessage);
+        }
+        console.log(`[Port ${SERVER_INSTANCE_PORT_STRING}, Project '${ws.currentProject}'] Message from '${parsedMessage.sender}' stored. Room size: ${chatRoomMessages.get(ws.currentProject)!.length}`);
+
+        // REMOVED: Automatic history sending on project change is now handled by client 'request_history'
+        // if (previousProject !== ws.currentProject) { ... }
+
+        if (previousProject !== ws.currentProject) {
+          console.log(`[Port ${SERVER_INSTANCE_PORT_STRING}, Client ${wsInstance.toString().slice(-6)}] Client project SET/UPDATED to: '${ws.currentProject}' (was: '${previousProject || 'N/A'}').`);
+        } else {
+          console.log(`[Port ${SERVER_INSTANCE_PORT_STRING}, Client ${wsInstance.toString().slice(-6)}] Client remains in project: '${ws.currentProject}'`);
         }
 
-        // Adiciona a mensagem à sala
-        const room = chatRooms.get(data.room)!;
-        room.push(data.message);
+        console.log(`[Port ${SERVER_INSTANCE_PORT_STRING}, Project '${ws.currentProject}'] Attempting to broadcast NEW message from '${parsedMessage.sender}'`);
+        const messageToBroadcast = JSON.stringify(parsedMessage);
 
-        // Envia a mensagem para todos os clientes na mesma sala
-        wss.clients.forEach((client) => {
-          if (client !== ws && client.readyState === WebSocket.OPEN) {
-            client.send(JSON.stringify({
-              type: 'chat',
-              room: data.room,
-              message: data.message
-            }));
+        let broadcastCount = 0;
+        wss.clients.forEach((clientInstance) => {
+          const client = clientInstance as ExtendedWebSocket;
+          // console.log(`[Port ${SERVER_INSTANCE_PORT_STRING}, Project '${ws.currentProject}'] Checking client ${clientInstance.toString().slice(-6)} (Project: '${client.currentProject || 'N/A'}') for broadcast.`);
+          if (client !== ws && client.readyState === WebSocket.OPEN && client.currentProject === parsedMessage.project) {
+            console.log(`[Port ${SERVER_INSTANCE_PORT_STRING}, Project '${ws.currentProject}'] SENDING to client ${clientInstance.toString().slice(-6)} (Project: '${client.currentProject}')`);
+            client.send(messageToBroadcast);
+            broadcastCount++;
+          } else if (client === ws) {
+            // console.log(`[Port ${SERVER_INSTANCE_PORT_STRING}, Project '${ws.currentProject}'] NOT sending to self (Client ${clientInstance.toString().slice(-6)})`);
+          } else if (client.readyState !== WebSocket.OPEN) {
+            // console.log(`[Port ${SERVER_INSTANCE_PORT_STRING}, Project '${ws.currentProject}'] NOT sending to client ${clientInstance.toString().slice(-6)} (Project: '${client.currentProject || 'N/A'}') - Connection not open.`);
+          } else if (client.currentProject !== parsedMessage.project) {
+            // console.log(`[Port ${SERVER_INSTANCE_PORT_STRING}, Project '${ws.currentProject}'] NOT sending to client ${clientInstance.toString().slice(-6)} (Project: '${client.currentProject || 'N/A'}') - Mismatched project.`);
           }
         });
+        console.log(`[Port ${SERVER_INSTANCE_PORT_STRING}, Project '${ws.currentProject}'] Broadcast complete. Message sent to ${broadcastCount} other clients in this project.`);
 
-        // Confirma o envio para o remetente
+      } else if (parsedMessage.type === "request_history" && parsedMessage.project) {
+        // Handle request for room history
+        console.log(`[Port ${SERVER_INSTANCE_PORT_STRING}, Client ${wsInstance.toString().slice(-6)}] Received history request for project: '${parsedMessage.project}'`);
+        const history = chatRoomMessages.get(parsedMessage.project) || [];
+        if (history.length > 0) {
+          ws.send(JSON.stringify({
+            type: "room_history",
+            project: parsedMessage.project,
+            messages: history
+          }));
+          console.log(`[Port ${SERVER_INSTANCE_PORT_STRING}, Project '${parsedMessage.project}'] Sent ${history.length} historical messages to client ${wsInstance.toString().slice(-6)}.`);
+        } else {
+          console.log(`[Port ${SERVER_INSTANCE_PORT_STRING}, Project '${parsedMessage.project}'] No history found to send to client ${wsInstance.toString().slice(-6)}.`);
+          // Optionally send an empty history acknowledgement
+          ws.send(JSON.stringify({
+            type: "room_history",
+            project: parsedMessage.project,
+            messages: []
+          }));
+        }
+      } else {
+        console.warn(`[Port ${SERVER_INSTANCE_PORT_STRING}, Client ${wsInstance.toString().slice(-6)}] Received non-chat/malformed message or unknown type:`, parsedMessage);
         ws.send(JSON.stringify({
-          type: 'chat_sent',
-          room: data.room,
-          message: data.message
-        }));
-      }
-
-      // Se for uma requisição para pegar mensagens de uma sala
-      if (data.type === 'get_messages' && data.room) {
-        const messages = chatRooms.get(data.room) || [];
-        ws.send(JSON.stringify({
-          type: 'messages',
-          room: data.room,
-          messages: messages
+          type: 'error',
+          message: 'Server received non-chat or malformed message.',
+          project: ws.currentProject || parsedMessage.project || "unknown"
         }));
       }
 
     } catch (error) {
-      console.error('Error processing message:', error);
+      const errorProjectContext = ws.currentProject || "unknown_project_at_error_time";
+      console.error(`[Port ${SERVER_INSTANCE_PORT_STRING}, Project ${errorProjectContext}, Client ${wsInstance.toString().slice(-6)}] Error processing message:`, error);
       ws.send(JSON.stringify({
         type: 'error',
-        message: 'Invalid message format'
+        message: 'Server error: Could not process your message.',
+        project: errorProjectContext
       }));
     }
   });
 
   ws.on('close', () => {
-    console.log('Client disconnected');
+    console.log(`[Port ${port}] Client ${wsInstance.toString().slice(-6)} disconnected (was in project: ${ws.currentProject || 'N/A'})`);
   });
 });
 
-httpServer.listen(port, () => {
+httpServer.listen(port, '0.0.0.0', () => {
   console.log(`Chat service is running on port ${port}`);
 });
 
-// Log de erro do servidor
 httpServer.on('error', (error) => {
   console.error('Server error:', error);
 });

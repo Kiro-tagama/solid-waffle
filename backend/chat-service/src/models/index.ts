@@ -1,10 +1,10 @@
 import mongoose from "mongoose";
 
 const MessageSchema = new mongoose.Schema({
-    sender: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
-    receiver: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+    senderId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+    // receiver: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
     content: { type: String, required: true },
-    project: { type: mongoose.Schema.Types.ObjectId, ref: "Project" },
+    projectId: { type: mongoose.Schema.Types.ObjectId, ref: "Project" },
     createdAt: { type: Date, default: Date.now },
 });
 
