@@ -55,7 +55,7 @@
             border-radius: 4px;
         }
 
-        form>input {
+        form input {
             border-radius: 4px 0 0 4px;
         }
 
@@ -79,7 +79,7 @@
         style="margin-bottom: 20px; padding: 10px; background-color: #eee2; border-radius: 4px; max-width: 600px; margin: auto auto 20px auto;">
         <div style="display: flex; align-items: center;">
             <label for="chat-name-input" style="margin-right: 10px;">Chat: </label>
-            <input type="text" id="chat-name-input" value="Chat Room" />
+            <input type="text" id="chat-name-input" value="Chat1" />
             <button id="set-chat-name-button">Set Name</button>
         </div>
         <br>
@@ -153,6 +153,7 @@
                     addMessage(`Server Error: ${data.message}${data.project ? ' (Project: ' + data.project + ')' : ''}`);
                 } else if (data.type === 'room_history') {
                     const currentChatName = chatNameInput.value.trim() || 'Default Chat';
+                    console.log('Comparando:', data.project, currentChatName);
                     if (data.project === currentChatName) {
                         console.log(`Received history for project ${data.project}:`, data.messages);
                         messagesList.innerHTML = ''; // Clear existing messages before adding history
@@ -197,10 +198,10 @@
             if (messageText.trim() && socket.readyState === WebSocket.OPEN) {
                 const chatName = chatNameInput.value.trim() || 'Default Chat'; // Get chat name or use default
                 const messagePayload = {
-                    type: "chat",
+                    type: 'chat',
                     sender: username,
                     content: messageText,
-                    project: chatName,
+                    projectId: chatName,
                     createdAt: new Date().toISOString()
                 };
                 socket.send(JSON.stringify(messagePayload));
