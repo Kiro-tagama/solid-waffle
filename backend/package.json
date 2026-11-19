@@ -1,0 +1,13 @@
+{
+  "name": "solid-waffle",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PM2 process manager for the Solid Waffle backend services",
+  "scripts": {
+    "start": "pm2-runtime ecosystem.config.cjs",
+    "stop": "pm2 delete all"
+  },
+  "dependencies": {
+    "pm2": "^6.0.8"
+  }
+}

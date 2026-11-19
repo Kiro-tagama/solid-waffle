@@ -1,39 +1,28 @@
-# Project Management App
+# Backend Overview
 
-## Overview
-This project is a project management application with real-time chat functionality. It is built using **microservices** architecture, where each service handles a different aspect of the application, such as user management, project management, task management, and communication via chat. Each microservice is developed with **Node.js** and **TypeScript**.
+The backend has five TypeScript services supervised by PM2 in a single backend application container. Nginx is the public reverse proxy on port 5000. MongoDB and Redis run as supporting containers.
 
-## Microservices
+## Start the backend
 
-- **User Service**: Handles user authentication, registration, and profiles.
-- **Project Service**: Manages projects, task assignments, deadlines, and project members.
-- **Task Service**: Manages tasks, statuses, and deadlines.
-- **Chat Service**: Provides real-time chat functionality for projects.
-- **Notification Service**: Sends notifications about project or task updates.
-- **API Gateway**: A gateway to route requests to the appropriate microservice.
+From the repository root:
 
-## Running the Application
+```bash
+docker compose -f backend/docker-compose.yml up --build -d
+```
 
-To run the project locally, use the following steps:
+On Windows, `start.bat` runs the same command. Nginx routes these prefixes to their respective services:
 
-1. Build and start the services using Docker Compose:
-    ```bash
-    docker-compose up --build
-    ```
+- `http://localhost:5000/user/`
+- `http://localhost:5000/project/`
+- `http://localhost:5000/task/`
+- `http://localhost:5000/chat/` (WebSocket connections supported)
+- `http://localhost:5000/notification/`
 
-2. The services will be available at the following URLs:
-    - User Service: `http://localhost:5001`
-    - Project Service: `http://localhost:5002`
-    - Task Service: `http://localhost:5003`
-    - Chat Service: `http://localhost:5004`
-    - Notification Service: `http://localhost:5005`
-    - API Gateway: `http://localhost:5000`
+PM2 configuration and backend runtime files live under `backend/`. To view service logs or stop the stack:
 
-## Technologies Used
+```bash
+docker compose -f backend/docker-compose.yml logs -f backend
+docker compose -f backend/docker-compose.yml down
+```
 
-- **Node.js** with **TypeScript**
-- **Express.js**
-- **WebSocket** for real-time chat
-- **Docker** for containerization
-- **MongoDB** or **PostgreSQL** for data storage (you can choose the database)
-- **JWT** for authentication
+The API gateway has been removed. Nginx handles reverse proxying only; each service remains responsible for its own API behavior.

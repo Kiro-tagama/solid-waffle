@@ -16,7 +16,7 @@ O Solid Waffle é uma aplicação completa que demonstra a implementação de co
 ## 🏗️ Arquitetura
 
 ### Backend (Node.js + TypeScript)
-- **API Gateway**: Gerenciamento de rotas e autenticação
+- **Nginx reverse proxy**: Routes requests to backend services managed by PM2.
 - **User Service**: Autenticação e gerenciamento de usuários
 - **Project Service**: Gerenciamento de projetos
 - **Task Service**: Gerenciamento de tarefas
@@ -62,12 +62,8 @@ O Solid Waffle é uma aplicação completa que demonstra a implementação de co
 
 ### Backend
 ```bash
-# Instalar dependências
-cd backend
-./installBackend.sh
-
-# Iniciar serviços
-docker-compose up -d
+# Build and start the backend container plus MongoDB and Redis
+docker compose -f backend/docker-compose.yml up --build -d
 ```
 
 ### Mobile
@@ -81,7 +77,6 @@ cd mobile
 
 Cada serviço possui sua própria documentação detalhada:
 
-- [API Gateway](backend/api-gateway/README.md)
 - [User Service](backend/user-service/README.md)
 - [Project Service](backend/project-service/README.md)
 - [Task Service](backend/task-service/README.md)

@@ -1,150 +1,53 @@
-version: "3.8"
-
 services:
-  user-service:
-    build: ./user-service
-    ports:
-      - "5001:5001"
-    networks:
-      - backend
-    volumes:
-      - ./user-service:/app
-      # Removido node_modules para evitar conflito no WSL e melhorar performance
-    environment:
-      - NODE_ENV=development
-      - PORT=5001
-    deploy:
-      resources:
-        limits:
-          cpus: '0.25' # Limita a 25% de um núcleo
-          memory: 256M
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    expose:
+      - "5001"
+      - "5002"
+      - "5003"
+      - "5004"
+      - "5005"
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
 
-  project-service:
-    build: ./project-service
-    ports:
-      - "5002:5002"
-    networks:
-      - backend
-    volumes:
-      - ./project-service:/app
-    environment:
-      - NODE_ENV=development
-      - PORT=5002
-    deploy:
-      resources:
-        limits:
-          cpus: '0.25'
-          memory: 256M
-
-  task-service:
-    build: ./task-service
-    ports:
-      - "5003:5003"
-    networks:
-      - backend
-    volumes:
-      - ./task-service:/app
-    environment:
-      - NODE_ENV=development
-      - PORT=5003
-    deploy:
-      resources:
-        limits:
-          cpus: '0.25'
-          memory: 256M
-
-  chat-service:
-    build: ./chat-service
-    ports:
-      - "5004:5004"
-    networks:
-      - backend
-    volumes:
-      - ./chat-service:/app
-    environment:
-      - NODE_ENV=development
-      - PORT=5004
-    deploy:
-      resources:
-        limits:
-          cpus: '0.25'
-          memory: 256M
-
-  notification-service:
-    build: ./notification-service
-    ports:
-      - "5005:5005"
-    networks:
-      - backend
-    volumes:
-      - ./notification-service:/app
-    environment:
-      - NODE_ENV=development
-      - PORT=5005
-    deploy:
-      resources:
-        limits:
-          cpus: '0.25'
-          memory: 128M # Notificação tende a ser menos custosa
-
-  nginx-gateway:
+  nginx:
     image: nginx:alpine
-    container_name: nginx-gateway
+    restart: unless-stopped
     ports:
       - "5000:5000"
     volumes:
       - ./nginx.conf:/etc/nginx/nginx.conf:ro
     depends_on:
-      - user-service
-      - project-service
-      - task-service
-      - chat-service
-      - notification-service
-    networks:
       - backend
-    deploy:
-      resources:
-        limits:
-          cpus: '0.10'
-          memory: 64M # Nginx é super leve
-    restart: on-failure # Não manter vivo se não precisar
 
   mongo:
-    image: mongo:latest
-    container_name: mongo
-    ports:
-      - "27017:27017"
+    image: mongo:7
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
     volumes:
       - mongo_data:/data/db
-    networks:
-      - backend
-    deploy:
-      resources:
-        limits:
-          cpus: '0.50'
-          memory: 384M
-    restart: on-failure
 
   redis:
-    image: redis:latest
-    container_name: redis
-    ports:
-      - "6379:6379"
+    image: redis:7-alpine
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
     volumes:
       - redis_data:/data
-    networks:
-      - backend
-    deploy:
-      resources:
-        limits:
-          cpus: '0.25'
-          memory: 128M
-    restart: on-failure
 
 volumes:
-  mongo_data: {}
-  redis_data: {}
-
-networks:
-  backend:
-    driver: bridge
+  mongo_data:
+  redis_data:

@@ -1,27 +1,18 @@
 @echo off
-setlocal enabledelayedexpansion
+setlocal
+pushd "%~dp0"
 
-:: Define the list of services
-set services=user-service project-service task-service chat-service notification-service api-gateway
+call npm install
+if errorlevel 1 exit /b 1
 
-for %%s in (%services%) do (
-    if exist "%%s" (
-        echo Configuring %%s...
-        cd %%s
-
-        call npm init -y
-        call npm install typescript ts-node express body-parser cors dotenv 
-        call npm install --save-dev @types/node @types/express @types/cors nodemon
-
-        if not exist tsconfig.json (
-            call npx tsc --init
-        )
-
-        cd ..
-    ) else (
-        echo Directory backend\%%s not found!
-    )
+for %%s in (user-service project-service task-service chat-service notification-service) do (
+    pushd "%%s"
+    call npm install
+    if errorlevel 1 exit /b 1
+    call npx tsc --noCheck --rootDir src --outDir dist
+    if errorlevel 1 exit /b 1
+    popd
 )
 
-endlocal
-echo Done!
+popd
+echo Backend dependencies installed and built. Run start.bat from the repository root.

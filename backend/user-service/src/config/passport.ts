@@ -5,18 +5,25 @@ import { UserService } from '../services/userService';
 const userService = new UserService();
 
 export const configurePassport = () => {
-    passport.use(new GoogleStrategy({
-        clientID: process.env.GOOGLE_CLIENT_ID || '',
-        clientSecret: process.env.GOOGLE_CLIENT_SECRET || '',
-        callbackURL: '/auth/google/callback'
-    }, async (accessToken, refreshToken, profile, done) => {
-        try {
-            const user = await userService.findOrCreateUser(profile);
-            return done(null, user);
-        } catch (error) {
-            return done(error as Error);
-        }
-    }));
+    const clientID = process.env.GOOGLE_CLIENT_ID;
+    const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+
+    if (clientID && clientSecret) {
+        passport.use(new GoogleStrategy({
+            clientID,
+            clientSecret,
+            callbackURL: '/auth/google/callback'
+        }, async (accessToken, refreshToken, profile, done) => {
+            try {
+                const user = await userService.findOrCreateUser(profile);
+                return done(null, user);
+            } catch (error) {
+                return done(error as Error);
+            }
+        }));
+    } else {
+        console.warn('Google OAuth is disabled: GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are not configured.');
+    }
 
     passport.serializeUser((user: any, done) => {
         done(null, user.id);
@@ -32,4 +39,4 @@ export const configurePassport = () => {
     });
 
     return passport;
-}; 
+};
