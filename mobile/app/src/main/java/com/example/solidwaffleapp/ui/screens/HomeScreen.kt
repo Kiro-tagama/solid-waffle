@@ -1,6 +1,5 @@
 package com.example.solidwaffleapp.ui.screens
 
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -33,17 +32,17 @@ fun HomeScreenPreview() {
 @Composable
 fun HomeScreen(navController: NavController? = null) {
     val mockProjects = listOf(
-        Project(id = "1", name = "Projeto 1", owner = "Rodrigo", description = "Teste de WebSocket"),
-        Project(id = "2", name = "Projeto 2", owner = "Ana", description = "App com Compose"),
-        Project(id = "3", name = "Projeto 2", owner = "Ana", description = "App com Compose"),
-        Project(name = "Projeto 2", owner = "Ana", description = "App com Compose"),
-        Project(name = "Projeto 2", owner = "Ana", description = "App com Compose"),
-        Project(name = "Projeto 2", owner = "Ana", description = "App com Compose"),
-        Project(name = "Projeto 2", owner = "Ana", description = "App com Compose"),
-        Project(name = "Projeto 2", owner = "Ana", description = "App com Compose"),
-        Project(name = "Projeto 2", owner = "Ana", description = "App com Compose"),
-        Project(name = "Projeto 2", owner = "Ana", description = "App com Compose"),
-        Project(name = "Projeto 3", owner = "Carlos", description = "Chat em tempo real")
+        Project(id = "1", name = "Projeto 1", ownerId = "Rodrigo", description = "Teste de WebSocket", tasks = listOf()),
+        Project(id = "2", name = "Projeto 2", ownerId = "Ana", description = "App com Compose", tasks = listOf()),
+        Project(id = "3", name = "Projeto 2", ownerId = "Ana", description = "App com Compose", tasks = listOf()),
+        Project(id = "3",name = "Projeto 2", ownerId = "Ana", description = "App com Compose", tasks = listOf()),
+        Project(id = "3",name = "Projeto 2", ownerId = "Ana", description = "App com Compose", tasks = listOf()),
+        Project(id = "3",name = "Projeto 2", ownerId = "Ana", description = "App com Compose", tasks = listOf()),
+        Project(id = "3",name = "Projeto 2", ownerId = "Ana", description = "App com Compose", tasks = listOf()),
+        Project(id = "3",name = "Projeto 2", ownerId = "Ana", description = "App com Compose", tasks = listOf()),
+        Project(id = "3",name = "Projeto 2", ownerId = "Ana", description = "App com Compose", tasks = listOf()),
+        Project(id = "3",name = "Projeto 2", ownerId = "Ana", description = "App com Compose", tasks = listOf()),
+        Project(id = "3",name = "Projeto 3", ownerId = "Carlos", description = "Chat em tempo real", tasks = listOf())
     )
 
     Surface(
@@ -102,7 +101,7 @@ fun CardProject(project: Project,onClick: (String) -> Unit = {}) {
                 Text(text = it, style = MaterialTheme.typography.bodyMedium)
             }
             Spacer(modifier = Modifier.height(4.dp))
-            Text(text = "by: "+project.owner, style = MaterialTheme.typography.bodyMedium)
+            Text(text = "by: "+project.ownerId, style = MaterialTheme.typography.bodyMedium)
         }
     }
 }
@@ -114,8 +113,8 @@ fun CardProjectPreview() {
         id = "1",
         name = "App de Mensagens",
         description = "Projeto com WebSocket e Compose",
-        owner = "Rodrigo",
-        members = listOf("User1", "User2"),
+        ownerId = "Rodrigo",
+        tasks = listOf(),
         createdAt = Date()
     )
 

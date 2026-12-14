@@ -1,19 +1,21 @@
 package com.example.solidwaffleapp.data.api
 
 import com.example.solidwaffleapp.data.model.Project
-import com.example.solidwaffleapp.data.model.models
+import com.example.solidwaffleapp.data.model.AuthResponse
+import com.example.solidwaffleapp.data.model.LoginRequest
+import com.example.solidwaffleapp.data.model.Profile
+import com.example.solidwaffleapp.data.model.RegisterRequest
 import retrofit2.http.*
 
 interface ApiService {
-    // User endpoints
-    @GET("users/{id}")
-    suspend fun getUser(@Path("id") id: String): User
+    @POST(ApiConfig.USER_SERVICE_PATH + "auth/register")
+    suspend fun register(@Body request: RegisterRequest): AuthResponse
 
-    @POST("users")
-    suspend fun createUser(@Body user: User): User
+    @POST(ApiConfig.USER_SERVICE_PATH + "auth/login")
+    suspend fun login(@Body request: LoginRequest): AuthResponse
 
-    @PUT("users/{id}")
-    suspend fun updateUser(@Path("id") id: String, @Body user: User): User
+    @GET(ApiConfig.USER_SERVICE_PATH + "auth/profile")
+    suspend fun getProfile(@Header("Authorization") authorization: String): Profile
 
     // Project endpoints
     @GET("projects")
@@ -30,4 +32,4 @@ interface ApiService {
 
     @DELETE("projects/{id}")
     suspend fun deleteProject(@Path("id") id: String)
-} 
+}
