@@ -105,7 +105,8 @@
         const setChatNameButton = document.getElementById('set-chat-name-button');
         const chatTitle = document.getElementById('chat-title');
 
-        const socket = new WebSocket('ws://192.168.15.104:3004');
+        const socketProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        const socket = new WebSocket(`${socketProtocol}//${window.location.host}/chat/`);
 
         setChatNameButton.addEventListener('click', () => {
             const newChatName = chatNameInput.value.trim();
@@ -121,7 +122,7 @@
                 if (socket.readyState === WebSocket.OPEN) {
                     socket.send(JSON.stringify({
                         type: "request_history",
-                        project: newChatName
+                        projectId: newChatName
                     }));
                     console.log(`Requested history for new project: ${newChatName}`);
                 } else {
@@ -139,7 +140,7 @@
             if (socket.readyState === WebSocket.OPEN) {
                 socket.send(JSON.stringify({
                     type: "request_history",
-                    project: currentChatNameOnOpen
+                    projectId: currentChatNameOnOpen
                 }));
                 console.log(`Requested history for project: ${currentChatNameOnOpen}`);
             }

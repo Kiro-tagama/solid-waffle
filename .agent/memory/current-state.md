@@ -1,27 +1,28 @@
 # Current State
 
-**Snapshot:** 2026-12-28, branch `main` at `f652255`; workspace was clean before this documentation foundation. The local main includes the current `user-screen-mobile` commit and the remote main ancestor. This file records source inspection only.
+**Snapshot:** 2026-12-28, local branch `backend` based on `00bc25d`. No remote branch changed. SW-AUDIT-001, SW-001, SW-014, and SW-015 are complete. Local Compose is running at `http://localhost:5000` for frontend checks.
 
-## Implemented, not validated in this audit
+## Implemented and verified
 
-- Five backend service source trees and a PM2/Compose/Nginx runtime definition.
-- User service local register/login/profile/delete/list and Google Passport callback code.
-- Task and project CRUD-related source code, with known mount/model/contract mismatches.
-- Chat WebSocket handler with Mongo/Redis connection modules.
-- Android Compose login/register, home/profile/task UI, Retrofit auth calls, and DataStore session persistence.
+- User, Project, Task, Chat, and Notification run under PM2 ports 5001–5005 behind Nginx port 5000.
+- User JWT `{ userId }` and legacy Task/Project `{ id }` compatibility use HS256 and shared `JWT_SECRET`.
+- Project CRUD is mounted and authenticated; owner/member authorization is enforced. `/projects` and `/project/...` both route to Project Service.
+- Task routes are authenticated and check project access via Project Service HTTP. Task schema/controller fields and Express handler binding are aligned.
+- Chat WebSocket supports the existing UI's string room ID and display-name contract; Redis/Mongo persistence and room broadcast were exercised.
+- All five services emit structured HTTP request/response logs with IDs, duration and redaction. Chat also logs WebSocket frames.
+- Route map: [project-url-map.md](../../.agents/reports/project-url-map.md). Full audit: [backend-audit.md](../../.agents/reports/backend-audit.md).
 
-## Implemented and validated
+## Validation
 
-- **None in this audit.** No build, tests, container startup, or device checks were run.
+- Full-stack `backend/tests/route-smoke.mjs`: 32 checks passed against Compose, including User, Project, Task, Chat HTTP, Chat WebSocket, member access and forbidden-owner cases.
+- Backend tests: User 16, Project 2, Task 9, Chat 2, Notification 2 passed. All five `npx tsc --noEmit` checks passed.
+- Android `:app:testDebugUnitTest`, `:app:connectedDebugAndroidTest`, and `:app:assembleDebug` passed.
+- User Jest ran in the backend container because host bcrypt native binding and host MongoDB are unavailable.
 
-## Planned or incomplete
+## Remaining limits and next work
 
-- Project and task Android API integration.
-- Complete Android OAuth flow, profile refresh, and logout.
-- Meaningful regression/contract coverage across services and Android.
-- Type-checked backend builds, reproducible install workflow, CI, health/readiness checks, and accurate docs.
-- RabbitMQ pilot, production observability, cloud deployment, and AI features.
-
-## Next work
-
-See [tasks/active.md](../tasks/active.md) for the proposed Sprint 0 audit follow-up and acceptance criteria.
+- Google OAuth requires provider credentials. Notification currently implements only health; no delivery contract exists.
+- Chat remains unauthenticated as in the existing demo; access hardening needs a separate contract decision.
+- Build scripts still use TypeScript `--noCheck` for emit; strict typecheck succeeds currently but build does not enforce it.
+- Dependency audit advisories remain. Broader phases for shared validation/error conventions, resilient Redis, RabbitMQ/outbox, CI/CD, and production observability are open.
+- See `.agent/tasks/backlog.md`; do not describe RabbitMQ, migrations, CI, or AI integration as implemented.

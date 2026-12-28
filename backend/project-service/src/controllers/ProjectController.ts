@@ -1,167 +1,115 @@
-import { Response } from 'express';
-import { Project, IProject } from '../models/Project';
-import { AuthRequest } from '../middleware/auth';
+import { Request, Response } from 'express';
+import mongoose from 'mongoose';
+import { AuthenticatedRequest } from '../middleware/auth';
+import { Project } from '../models/Project';
+
+const idOf = (value: unknown): string => String(value);
+const serialize = (project: { _id: unknown; name: string; description?: string; owner: unknown; members: unknown[]; createdAt?: Date }) => {
+    const ownerId = idOf(project.owner);
+    const members = project.members.map(idOf);
+    return {
+        _id: idOf(project._id), id: idOf(project._id), name: project.name,
+        ...(project.description !== undefined ? { description: project.description } : {}),
+        ownerId, owner: ownerId, members, createdAt: project.createdAt
+    };
+};
+const validId = (id: string): boolean => mongoose.isValidObjectId(id);
 
 export class ProjectController {
-    // Criar novo projeto
-    async create(req: AuthRequest, res: Response) {
+    async create(req: AuthenticatedRequest, res: Response) {
         try {
             const { name, description } = req.body;
-            const owner = req.user.id; // Vem do middleware de autenticação
-
-            const project = new Project({
-                name,
-                description,
-                owner,
-                members: [owner]
-            });
-
-            await project.save();
-            await project.populate('owner', 'name email');
-            res.status(201).json(project);
-        } catch (error) {
-            res.status(500).json({ message: 'Erro ao criar projeto', error });
+            if (typeof name !== 'string' || !name.trim()) return res.status(400).json({ message: 'Project name is required' });
+            const owner = req.user!.id;
+            const project = await Project.create({ name: name.trim(), description, owner, members: [owner] });
+            return res.status(201).json(serialize(project));
+        } catch {
+            return res.status(500).json({ message: 'Erro ao criar projeto' });
         }
     }
 
-    // Listar projetos do usuário
-    async list(req: AuthRequest, res: Response) {
+    async list(req: AuthenticatedRequest, res: Response) {
         try {
-            const userId = req.user.id;
-            const projects = await Project.find({
-                $or: [
-                    { owner: userId },
-                    { members: userId }
-                ]
-            }).populate('owner', 'name email');
-
-            res.json(projects);
-        } catch (error) {
-            res.status(500).json({ message: 'Erro ao listar projetos', error });
+            const projects = await Project.find({ $or: [{ owner: req.user!.id }, { members: req.user!.id }] }).sort({ createdAt: -1 });
+            return res.json(projects.map(serialize));
+        } catch {
+            return res.status(500).json({ message: 'Erro ao listar projetos' });
         }
     }
 
-    // Obter projeto específico
-    async get(req: AuthRequest, res: Response) {
+    async get(req: AuthenticatedRequest, res: Response) {
         try {
-            const project = await Project.findById(req.params.id)
-                .populate('owner', 'name email')
-                .populate('members', 'name email');
-
-            if (!project) {
-                return res.status(404).json({ message: 'Projeto não encontrado' });
-            }
-
-            res.json(project);
-        } catch (error) {
-            res.status(500).json({ message: 'Erro ao buscar projeto', error });
+            if (!validId(req.params.id)) return res.status(400).json({ message: 'Invalid project id' });
+            const project = await Project.findById(req.params.id);
+            if (!project) return res.status(404).json({ message: 'Projeto não encontrado' });
+            if (!project.members.some(member => idOf(member) === req.user!.id) && idOf(project.owner) !== req.user!.id) return res.status(403).json({ message: 'Sem permissão para acessar este projeto' });
+            return res.json(serialize(project));
+        } catch {
+            return res.status(500).json({ message: 'Erro ao buscar projeto' });
         }
     }
 
-    // Atualizar projeto
-    async update(req: AuthRequest, res: Response) {
+    async update(req: AuthenticatedRequest, res: Response) {
         try {
+            if (!validId(req.params.id)) return res.status(400).json({ message: 'Invalid project id' });
+            const project = await Project.findById(req.params.id);
+            if (!project) return res.status(404).json({ message: 'Projeto não encontrado' });
+            if (idOf(project.owner) !== req.user!.id) return res.status(403).json({ message: 'Sem permissão para atualizar este projeto' });
             const { name, description } = req.body;
-            const project = await Project.findById(req.params.id);
-
-            if (!project) {
-                return res.status(404).json({ message: 'Projeto não encontrado' });
-            }
-
-            // Verificar se o usuário é o dono do projeto
-            if (project.owner.toString() !== req.user.id) {
-                return res.status(403).json({ message: 'Sem permissão para atualizar este projeto' });
-            }
-
-            project.name = name || project.name;
-            project.description = description || project.description;
-
+            if (name !== undefined && (typeof name !== 'string' || !name.trim())) return res.status(400).json({ message: 'Project name is required' });
+            if (name !== undefined) project.name = name.trim();
+            if (description !== undefined) project.description = description;
             await project.save();
-            await project.populate('owner', 'name email');
-            res.json(project);
-        } catch (error) {
-            res.status(500).json({ message: 'Erro ao atualizar projeto', error });
+            return res.json(serialize(project));
+        } catch {
+            return res.status(500).json({ message: 'Erro ao atualizar projeto' });
         }
     }
 
-    // Deletar projeto
-    async delete(req: AuthRequest, res: Response) {
+    async delete(req: AuthenticatedRequest, res: Response) {
         try {
+            if (!validId(req.params.id)) return res.status(400).json({ message: 'Invalid project id' });
             const project = await Project.findById(req.params.id);
-
-            if (!project) {
-                return res.status(404).json({ message: 'Projeto não encontrado' });
-            }
-
-            // Verificar se o usuário é o dono do projeto
-            if (project.owner.toString() !== req.user.id) {
-                return res.status(403).json({ message: 'Sem permissão para deletar este projeto' });
-            }
-
+            if (!project) return res.status(404).json({ message: 'Projeto não encontrado' });
+            if (idOf(project.owner) !== req.user!.id) return res.status(403).json({ message: 'Sem permissão para deletar este projeto' });
             await project.deleteOne();
-            res.status(204).send();
-        } catch (error) {
-            res.status(500).json({ message: 'Erro ao deletar projeto', error });
+            return res.status(204).send();
+        } catch {
+            return res.status(500).json({ message: 'Erro ao deletar projeto' });
         }
     }
 
-    // Adicionar membro ao projeto
-    async addMember(req: AuthRequest, res: Response) {
+    async addMember(req: AuthenticatedRequest, res: Response) {
         try {
+            if (!validId(req.params.id)) return res.status(400).json({ message: 'Invalid project id' });
             const { userId } = req.body;
+            if (typeof userId !== 'string' || !validId(userId)) return res.status(400).json({ message: 'Valid userId is required' });
             const project = await Project.findById(req.params.id);
-
-            if (!project) {
-                return res.status(404).json({ message: 'Projeto não encontrado' });
-            }
-
-            // Verificar se o usuário é o dono do projeto
-            if (project.owner.toString() !== req.user.id) {
-                return res.status(403).json({ message: 'Sem permissão para adicionar membros' });
-            }
-
-            // Verificar se o usuário já é membro
-            if (project.members.some(member => member.toString() === userId)) {
-                return res.status(400).json({ message: 'Usuário já é membro do projeto' });
-            }
-
-            project.members.push(userId);
+            if (!project) return res.status(404).json({ message: 'Projeto não encontrado' });
+            if (idOf(project.owner) !== req.user!.id) return res.status(403).json({ message: 'Sem permissão para adicionar membros' });
+            if (project.members.some(member => idOf(member) === userId)) return res.status(400).json({ message: 'Usuário já é membro do projeto' });
+            project.members.push(new mongoose.Types.ObjectId(userId));
             await project.save();
-
-            res.json(project);
-        } catch (error) {
-            res.status(500).json({ message: 'Erro ao adicionar membro', error });
+            return res.json(serialize(project));
+        } catch {
+            return res.status(500).json({ message: 'Erro ao adicionar membro' });
         }
     }
 
-    // Remover membro do projeto
-    async removeMember(req: AuthRequest, res: Response) {
+    async removeMember(req: AuthenticatedRequest, res: Response) {
         try {
+            if (!validId(req.params.id)) return res.status(400).json({ message: 'Invalid project id' });
             const { userId } = req.body;
+            if (typeof userId !== 'string' || !validId(userId)) return res.status(400).json({ message: 'Valid userId is required' });
             const project = await Project.findById(req.params.id);
-
-            if (!project) {
-                return res.status(404).json({ message: 'Projeto não encontrado' });
-            }
-
-            // Verificar se o usuário é o dono do projeto
-            if (project.owner.toString() !== req.user.id) {
-                return res.status(403).json({ message: 'Sem permissão para remover membros' });
-            }
-
-            // Não permitir remover o dono do projeto
-            if (userId === project.owner.toString()) {
-                return res.status(400).json({ message: 'Não é possível remover o dono do projeto' });
-            }
-
-            project.members = project.members.filter(
-                member => member.toString() !== userId
-            );
-
+            if (!project) return res.status(404).json({ message: 'Projeto não encontrado' });
+            if (idOf(project.owner) !== req.user!.id) return res.status(403).json({ message: 'Sem permissão para remover membros' });
+            if (userId === idOf(project.owner)) return res.status(400).json({ message: 'Não é possível remover o dono do projeto' });
+            project.members = project.members.filter(member => idOf(member) !== userId) as typeof project.members;
             await project.save();
-            res.json(project);
-        } catch (error) {
-            res.status(500).json({ message: 'Erro ao remover membro', error });
+            return res.json(serialize(project));
+        } catch {
+            return res.status(500).json({ message: 'Erro ao remover membro' });
         }
     }
 }

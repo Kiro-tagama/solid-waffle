@@ -11,9 +11,9 @@ export interface IProject extends Document {
 const ProjectSchema = new Schema({
     name: { type: String, required: true },
     description: { type: String },
-    owner: { type: Schema.Types.ObjectId, ref: 'User', required: true },
-    members: [{ type: Schema.Types.ObjectId, ref: 'User' }],
+    owner: { type: Schema.Types.ObjectId, required: true },
+    members: [{ type: Schema.Types.ObjectId }],
     createdAt: { type: Date, default: Date.now }
 });
 
-export const Project = mongoose.model<IProject>('Project', ProjectSchema); 
+export const Project = mongoose.model<IProject>('Project', ProjectSchema);

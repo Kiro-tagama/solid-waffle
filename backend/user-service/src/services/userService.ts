@@ -1,4 +1,5 @@
 import User, { IUser } from '../models/User';
+import { Types } from 'mongoose';
 
 export class UserService {
     async findOrCreateUser(profile: any): Promise<IUser> {
@@ -45,7 +46,7 @@ export class UserService {
         });
     }
 
-    async getUserById(id: string): Promise<IUser | null> {
+    async getUserById(id: string | Types.ObjectId): Promise<IUser | null> {
         return User.findById(id);
     }
 
@@ -67,4 +68,4 @@ export class UserService {
         // Retorna apenas nome, email e provider (sem password)
         return User.find(query).select('-password');
     }
-} 
+}

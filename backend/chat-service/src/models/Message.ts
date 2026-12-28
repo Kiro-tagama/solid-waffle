@@ -1,9 +1,12 @@
 import mongoose from "mongoose";
 
 const MessageSchema = new mongoose.Schema({
-  senderId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+  // The existing chat page allows a display name and a free-form room key.
+  // Keep those values while allowing authenticated clients to include senderId.
+  sender: { type: String },
+  senderId: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
   content: { type: String, required: true },
-  projectId: { type: mongoose.Schema.Types.ObjectId, ref: "Project" },
+  projectId: { type: String, required: true },
   createdAt: { type: Date, default: Date.now },
   /*
   // extra componets 
@@ -24,7 +27,8 @@ MessageSchema.index({ senderId: 1 });
 export const Message = mongoose.model("Message", MessageSchema);
 
 export type MessageProps = {
-  senderId: string;
+  sender?: string;
+  senderId?: string;
   content: string;
   projectId: string;
   createdAt: string;

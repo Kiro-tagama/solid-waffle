@@ -1,4 +1,5 @@
 import dotenv from 'dotenv';
+import { afterAll, beforeAll } from '@jest/globals';
 
 // Carrega as variáveis de ambiente do arquivo .env.test
 dotenv.config({ path: '.env.test' });
@@ -20,4 +21,4 @@ beforeAll(async () => {
 afterAll(async () => {
     // Aqui você pode adicionar código para limpar o banco de dados após os testes
     // Por exemplo, usando mongoose.connection.dropDatabase()
-}); 
+});

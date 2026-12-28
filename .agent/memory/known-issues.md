@@ -1,32 +1,28 @@
-# Known Issues
+# Known Issues and Limits
 
-All findings below are from source/configuration inspection on 2026-12-28. They have not been runtime or build validated in this audit.
+**Updated:** 2026-12-28 after SW-015 runtime verification.
 
-## Critical contract/availability risks
+## Resolved in this work
 
-1. **JWT identity mismatch:** user service signs `{ userId }`; task middleware reads `decoded.id`. Protected task handlers can receive an undefined identity. See `backend/user-service/src/controllers/authController.ts` and `backend/task-service/src/middleware/auth.ts`.
-2. **Project API not mounted:** `project-service/src/app.ts` does not import/mount the CRUD router. The router references `../middleware/auth`; verify that source file exists and dependencies are declared before treating routes as operational. Mobile also requests plural `/projects`, while Nginx maps singular `/project/`.
-3. **Task data model/controller mismatch:** controller accesses fields such as project/creator/priority while the task model defines projectId/status/dueDate. Auth and persistence behavior need tests before reconciliation.
-4. **Android profile/logout incomplete:** `AuthViewModel` has TODO implementations for refresh/logout while `ProfileScreen` invokes them. Startup and error routing need characterization.
+- User-issued `{ userId }` JWTs now work through Project and Task services; HS256 and shared secret are configured.
+- Project CRUD is mounted behind JWT auth, Project Mongo connection is configured, and owner/member access checks are runtime-tested.
+- Nginx aliases `/projects` to Project Service; Android Project Retrofit methods send Authorization.
+- Task fields and controller behavior are aligned. Cross-service project ownership/member checks use Project HTTP.
+- Chat page URL, room key, sender display name, history and message persistence/broadcast work with the existing free-form chat contract.
+- Per-service HTTP logs redact secret fields. Chat WebSocket frame logs are present.
 
-## Security and environment
+## Remaining risks
 
-- User service and task middleware contain a fallback JWT secret `your-secret-key`; production must not silently rely on it.
-- Android API base URL is hard-coded to a LAN IP in `ApiClient.kt`; Android manifest allows cleartext traffic.
-- Google OAuth callback is present in backend, but the Android OAuth button currently navigates within the login flow instead of completing browser/deep-link token exchange. GitHub OAuth is not observed.
-- Chat WebSocket message validation, authentication, and room selection need review; audit found no evident code setting the selected project room.
+- Chat remains unauthenticated and lets clients provide sender names; a secure identity contract is not implemented.
+- Google OAuth cannot be verified without provider credentials. GitHub OAuth is not mounted.
+- Notification currently exposes health only. Delivery behavior is undefined and intentionally not fabricated.
+- TypeScript build scripts use `--noCheck`; explicit `npx tsc --noEmit` passed for all five services, but emit builds do not enforce type checks.
+- `npm install` reported advisories in User, Project, and Task dependency trees (including critical items in User/Task). Review `npm audit` per service before production; no major dependency upgrades were applied.
+- Logs are bounded and redact common secret field names but include nonsecret request/response values. Treat log storage and access as sensitive.
+- Android keeps its existing hard-coded LAN base URL, and Android cleartext traffic policy remains as audited.
+- Compose has Mongo/Redis health checks; dedicated backend/Nginx readiness probes, CI, migration process, RabbitMQ/outbox, and distributed production observability remain open.
+- User Jest requires Docker for bcrypt and Mongo in this environment; host execution fails because native bcrypt binding and local Mongo host endpoint are unavailable.
 
-## Build, tests, and operations
+## Scope
 
-- Service build scripts and Dockerfile use TypeScript `--noCheck`; type correctness is not verified.
-- Only user service has substantive Jest/Supertest tests in the inspected tree; task test script has no discovered test files; project/chat/notification scripts are absent or placeholder-failing.
-- Root README claims service READMEs, CI/CD, and broad test coverage not present in the file inventory. Mobile README is effectively empty; backend README documents the current PM2 topology.
-- No `.github` workflows were present.
-- Compose has Mongo/Redis health checks but no backend/Nginx health checks.
-- `backend/installBackend.sh` runs default `docker compose up -d` from backend while the checked-in compose file is named `docker-compose.yml`; verify platform Compose behavior and align the script.
-- Root `.gitignore` ignores package-lock/yarn lock files, so dependency installs are not currently lockfile-reproducible.
-- `backend/database.md` describes shared model fields/relations that differ from service source models; use as historical context, not source of truth.
-
-## Scope note
-
-RabbitMQ, observability/tracing, FCM, Room/offline synchronization, cloud deployment, and product AI integration are not evidenced as implemented in the inspected repository.
+The complete initial audit remains at [backend-audit.md](../../.agents/reports/backend-audit.md). RabbitMQ, cloud deployment, FCM, AI integration, and production-grade telemetry are not implemented.

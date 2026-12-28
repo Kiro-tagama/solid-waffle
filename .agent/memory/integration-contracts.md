@@ -1,35 +1,30 @@
-# Integration Contracts (Observed)
+# Integration Contracts
 
-**Status:** source-level inventory; no API contract tests were run. These are current implementation shapes and mismatches, not endorsed future contracts.
+## Routes and services
 
-## User service behind Nginx `/user/`
+- Nginx publishes `localhost:5000`, strips `/user/`, `/project/`, `/task/`, `/chat/`, and `/notification/` before forwarding to PM2 ports 5001–5005.
+- Nginx also proxies `/projects` and `/projects/...` to Project Service without stripping the path for Android Retrofit compatibility.
+- User routes are mounted at `/auth`: register/login, protected profile/delete/users/profiles, and Google OAuth when provider credentials exist.
+- Project routes are mounted at `/` and require Bearer JWT. Owner/member checks are local to Project Service; responses expose IDs as strings and do not populate User records.
+- Task routes are mounted at `/api/tasks`; project access and membership are checked by HTTP against `${PROJECT_SERVICE_URL}/:id`, forwarding Authorization and `X-Request-Id`.
+- Chat keeps the existing demo contract: WebSocket `request_history` and `chat` messages use string `projectId`; `sender` is a display name. The schema accepts that and optional `senderId`.
+- Notification has only a health route. Do not invent a delivery endpoint until a domain contract exists.
+- Android project Retrofit methods target `/projects...` and send Authorization headers.
 
-Nginx strips `/user/` before forwarding. Express mounts router at `/auth`.
+## JWT
 
-| Effective public route | Auth | Observed request/response |
-|---|---|---|
-| `POST /user/auth/register` | none | body `{ email, name, password }`; 201 `{ token, user: { id, email, name, provider } }` |
-| `POST /user/auth/login` | none | body `{ email, password }`; 200 same response shape |
-| `GET /user/auth/profile` | Bearer JWT | profile `{ id, email, name, provider }` |
-| `DELETE /user/auth/user` | Bearer JWT | 204 |
-| `POST /user/auth/users` and `/profiles` | Bearer JWT | body optional `{ filter }`; response `{ count, users }` |
-| `GET /user/auth/google`, `/google/callback` | Passport flow | callback returns `{ token, user }`; Android exchange/deep link not implemented |
+- User signs HS256 tokens with `{ userId }`, using `JWT_SECRET` and 24-hour expiration.
+- Project and Task verify HS256, accept canonical `userId` and legacy `id`, and require a configured secret.
 
-JWT signing source uses claim `{ userId }` and has a fallback secret. Task middleware currently reads claim `id` and has the same fallback; this is a known mismatch, not a settled contract.
+## API logs
 
-## Project service behind Nginx `/project/`
+- All five Express services emit structured JSON `api_http` records on response completion with timestamp, request ID, method/URL, status, duration, and bounded request/response bodies.
+- Secret-like fields (passwords, tokens, authorization, cookies, API keys, etc.) are redacted. Bodies are bounded to avoid unbounded log payloads. `X-Request-Id` is echoed; Task forwards it to Project Service.
+- Chat logs WebSocket open/incoming/outgoing/close records. Follow container logs with `docker compose -f backend/docker-compose.yml logs -f backend`.
 
-`projectRoutes.ts` defines authenticated CRUD under `/` and `/:id`, plus member add/remove at `/:id/members`, but `project-service/src/app.ts` does not mount these routes. Mobile currently declares requests under plural `/projects` and supplies no Authorization header/interceptor for those methods.
+## Verification
 
-## Task service behind Nginx `/task/`
-
-Task app mounts `/api/tasks`; routes define authenticated CRUD at `/`, `/:id`, and status/assignment patches. Given Nginx prefix stripping, source-level external path would be `/task/api/tasks/...` if the app is running. The API model/controller and JWT claim mismatches require contract characterization.
-
-## Chat and notifications
-
-- Nginx proxies `/chat/` to chat service with WebSocket upgrade. Chat service accepts WebSocket connections on its HTTP server; message payload and room/auth contract require review.
-- Notification service currently exposes only `GET /` health behavior. No notification API contract was observed.
-
-## Android auth DTOs
-
-Retrofit register/login send matching `{ name, email, password }` / `{ email, password }`; `AuthResponse` expects `{ token, user }`, with `Profile` fields id/name/email/provider. Android calls the user paths above. No token interceptor is observed; profile sends Bearer explicitly.
+- `backend/tests/route-smoke.mjs` is the local full-stack smoke command and passed 31 route checks against the running Compose stack.
+- User Jest suite must run in the backend container with a test Mongo URI; host lacks the native bcrypt binding and host MongoDB endpoint.
+- Android unit tests, connected instrumentation tests, and debug assemble were run and passed for the current source.
+- The complete route inventory and outcomes are in `.agents/reports/project-url-map.md`.

@@ -1,29 +1,34 @@
-# Architecture (As Inspected)
+# Architecture (Inspected and Runtime-Checked)
 
-**Status:** source/configuration audit; runtime behavior not validated.
+**Snapshot:** 2026-12-28. Current code and route behavior are captured in [project-url-map.md](../../.agents/reports/project-url-map.md).
 
 ## Runtime topology
 
-- `backend/docker-compose.yml` defines `backend`, `nginx`, `mongo`, and `redis` containers. Only Nginx publishes host port 5000. MongoDB 7 and Redis 7 use named volumes and health checks.
-- `backend/Dockerfile` uses Node 22 and compiles all five service source trees into one image. It invokes `tsc --noCheck`; this emits JavaScript without providing type-check evidence.
-- `backend/ecosystem.config.cjs` runs five PM2 fork processes on ports 5001–5005 in the same container.
-- `backend/nginx.conf` proxies `/user/`, `/project/`, `/task/`, `/chat/`, and `/notification/`; trailing slash upstreams strip those prefixes. Chat has WebSocket upgrade headers.
-- No `.github` workflow files were present in the inspected repository. CI/CD claims in the root README are unverified and contradicted by the current file inventory.
+- `backend/docker-compose.yml` runs backend, Nginx, MongoDB 7, and Redis 7. Nginx publishes host port 5000; Mongo and Redis use named volumes and health checks.
+- Node 22 container compiles the five services and runs PM2. Ports 5001–5005 map User, Project, Task, Chat, Notification.
+- Nginx strips service prefixes; plural `/projects` aliases proxy to Project for Android compatibility. Chat forwards WebSocket upgrades.
+- All Compose services were observed running; Mongo and Redis healthy.
 
-## Service boundaries observed
+## Service contracts
 
-- User service: Express, Mongoose, Passport Google strategy, local register/login, JWT, profile/delete/list endpoints.
-- Project service: project model/controller/routes exist, but `src/app.ts` only mounts a root health response; CRUD routes are not mounted in the app. Route imports reference auth middleware whose presence/dependency wiring must be resolved before this API can be considered live.
-- Task service: Express, Mongoose, routes mounted under `/api/tasks`; CRUD/status/assignment handlers exist. Task model/controller field usage differs and requires characterization.
-- Chat service: Express health/test HTTP routes plus `ws`; Mongo and Redis connection modules; WebSocket handler code persists/broadcasts messages. Authentication/room behavior needs validation.
-- Notification service: root health route; route/controller/model/service files are placeholders in the inspected source.
+- User owns identity and issues HS256 `{ userId }` JWTs using shared `JWT_SECRET`.
+- Project owns project records and authorization. User records are not populated across service boundaries; API returns string IDs.
+- Task owns task records. It validates project visibility and membership through Project Service HTTP, forwarding Authorization and request ID.
+- Chat keeps the current demo contract with string room keys and free-form sender display names. It persists through Mongo and Redis and broadcasts by room.
+- Notification currently has only a health endpoint. Do not infer a delivery contract.
+
+## Logging
+
+- Each Express service logs one bounded JSON request/response record at response completion, including request ID, path, status, duration, and sanitized bodies.
+- Secret-like body/query/header values are redacted and bodies are size-capped. Chat also logs WebSocket open, incoming/outgoing frame, and close events.
 
 ## Client
 
-Single-module Compose app with UI, ViewModel, API, repository, models, and DataStore packages. There is no DI framework. Generated example tests exist; they do not cover product flows.
+- Android is a separate Compose app with Retrofit, OkHttp, coroutines, and DataStore. It targets User auth and Project routes. Existing project Retrofit methods send Authorization and now map through Nginx `/projects` aliases.
+- There is no active Android Task client declaration. The browser chat test page uses same-host WebSocket URLs.
 
-## Architectural constraints
+## Still open
 
-- Service ownership and API contracts are currently inconsistent; do not add shared business logic or messaging until ownership is explicit.
-- Keep PM2 topology until a measured operational case supports changing it.
-- Mongo/Redis/RabbitMQ/cloud/observability capabilities must be marked per actual implementation, not roadmap intent.
+- Service build scripts currently emit with `tsc --noCheck`; explicit typecheck passes, but builds do not enforce it.
+- Shared validation/error conventions, Redis resilience and cache policy, RabbitMQ/outbox, production observability, CI, and dependency remediation remain open.
+- Keep implementation claims aligned to runtime behavior; audit context and unresolved risks are in `backend-audit.md` and `known-issues.md`.

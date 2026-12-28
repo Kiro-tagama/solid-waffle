@@ -1,33 +1,46 @@
-import { NextFunction, Request, Response } from 'express';
+import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
+import { getJwtSecret } from '../config/jwt';
 
-export interface AuthRequest extends Request {
-    user: {
+interface AuthRequest extends Request {
+    user?: {
         id: string;
-        email: string;
+        email?: string;
     };
 }
 
-interface TokenPayload {
-    id?: string;
-    userId?: string;
-    email?: string;
-}
-
-export const authMiddleware = (req: Request, res: Response, next: NextFunction) => {
-    const [scheme, token] = (req.headers.authorization || '').split(' ');
-    if (scheme?.toLowerCase() !== 'bearer' || !token) {
-        return res.status(401).json({ message: 'Token não fornecido' });
-    }
-
+export const authMiddleware = async (
+    req: AuthRequest,
+    res: Response,
+    next: NextFunction
+) => {
     try {
-        const decoded = jwt.verify(token, process.env.JWT_SECRET || 'your-secret-key') as TokenPayload;
-        const userId = decoded.userId || decoded.id;
-        if (!userId) return res.status(401).json({ message: 'Token inválido' });
+        const authorization = req.headers.authorization;
+        const match = authorization?.match(/^Bearer\s+(\S+)$/i);
+        const token = match?.[1];
 
-        (req as AuthRequest).user = { id: userId, email: decoded.email || '' };
-        next();
-    } catch {
+        if (!token) {
+            return res.status(401).json({ message: 'Token não fornecido' });
+        }
+
+        const decoded = jwt.verify(token, getJwtSecret(), { algorithms: ['HS256'] }) as {
+            userId?: unknown;
+            id?: unknown;
+            email?: unknown;
+        };
+
+        const userId = typeof decoded.userId === 'string' ? decoded.userId : decoded.id;
+        if (typeof userId !== 'string' || userId.length === 0) {
+            return res.status(401).json({ message: 'Token inválido' });
+        }
+
+        req.user = {
+            id: userId,
+            ...(typeof decoded.email === 'string' ? { email: decoded.email } : {})
+        };
+
+        return next();
+    } catch (error) {
         return res.status(401).json({ message: 'Token inválido' });
     }
 };
