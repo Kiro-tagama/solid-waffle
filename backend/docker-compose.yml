@@ -10,6 +10,8 @@ services:
       - "5003"
       - "5004"
       - "5005"
+    # Environment variables are loaded from backend/.env and propagated to all services
+    # Each service reads its own config via process.env in their respective .env files
     depends_on:
       mongo:
         condition: service_healthy
