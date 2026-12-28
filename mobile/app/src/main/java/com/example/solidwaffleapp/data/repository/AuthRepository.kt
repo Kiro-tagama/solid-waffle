@@ -1,14 +1,15 @@
 package com.example.solidwaffleapp.data.repository
 
-import com.example.solidwaffleapp.data.api.ApiService
+import com.example.solidwaffleapp.data.api.UserApiService
 import com.example.solidwaffleapp.data.model.LoginRequest
 import com.example.solidwaffleapp.data.model.Profile
+import com.example.solidwaffleapp.data.model.ProfileUpdateRequest
 import com.example.solidwaffleapp.data.model.RegisterRequest
 import com.example.solidwaffleapp.data.store.UserSessionStore
 import retrofit2.HttpException
 
 class AuthRepository(
-    private val api: ApiService,
+    private val api: UserApiService,
     private val sessionStore: UserSessionStore
 ) {
     val profile = sessionStore.profile
@@ -28,6 +29,13 @@ class AuthRepository(
     suspend fun refreshProfile(): Profile {
         val token = sessionStore.token() ?: error("Sessão não encontrada. Entre novamente.")
         return api.getProfile("Bearer $token").also { profile ->
+            sessionStore.save(token, profile)
+        }
+    }
+
+    suspend fun updateProfile(name: String, email: String): Profile {
+        val token = sessionStore.token() ?: error("Sessão não encontrada. Entre novamente.")
+        return api.updateProfile("Bearer $token", ProfileUpdateRequest(name, email)).also { profile ->
             sessionStore.save(token, profile)
         }
     }

@@ -30,23 +30,56 @@ import com.example.solidwaffleapp.ui.screens.HomeScreen
 import com.example.solidwaffleapp.ui.screens.LoginScreen
 import com.example.solidwaffleapp.ui.screens.ProfileScreen
 import com.example.solidwaffleapp.ui.screens.TaskSreen
+import com.example.solidwaffleapp.ui.screens.ChatScreen
 import com.example.solidwaffleapp.ui.viewmodels.AuthViewModel
 import com.example.solidwaffleapp.ui.viewmodels.authViewModelFactory
+import com.example.solidwaffleapp.data.api.ApiClient
+import com.example.solidwaffleapp.data.repository.ProjectRepository
+import com.example.solidwaffleapp.data.store.UserSessionStore
+import com.example.solidwaffleapp.ui.viewmodels.ProjectsViewModel
+import com.example.solidwaffleapp.data.trace.AppTrace
+import kotlinx.coroutines.delay
 
 sealed class Screen(val route: String) {
     data object Login : Screen("login")
     data object Home : Screen("home")
     data object Profile : Screen("profile")
     data object Task : Screen("task/{projectId}")
+    data object Chat : Screen("chat/{projectId}")
 }
 
 @Composable
 fun AppNavigation(navController: NavHostController = rememberNavController()) {
     val context = LocalContext.current
     val authViewModel: AuthViewModel = viewModel(factory = authViewModelFactory(context))
+    val projectsViewModel: ProjectsViewModel = viewModel(
+        factory = ProjectsViewModel.Factory(
+            ProjectRepository(
+                ApiClient.projectService,
+                ApiClient.taskService,
+                ApiClient.userService,
+                ApiClient.notificationService,
+                UserSessionStore(context)
+            )
+        )
+    )
     val loginState by authViewModel.state.collectAsState()
+    val profile by authViewModel.profile.collectAsState()
     val currentRoute = navController.currentBackStackEntryAsState().value?.destination?.route
-    val showScaffold = currentRoute != Screen.Login.route && currentRoute != Screen.Task.route
+    val showScaffold = currentRoute != Screen.Login.route && currentRoute != Screen.Task.route && currentRoute != Screen.Chat.route
+
+    LaunchedEffect(currentRoute) {
+        currentRoute?.let { AppTrace.event("navigation", "route=$it") }
+    }
+
+    LaunchedEffect(projectsViewModel, profile?.id) {
+        if (profile != null) {
+            while (true) {
+                projectsViewModel.loadNotifications()
+                delay(30_000)
+            }
+        }
+    }
 
     LaunchedEffect(authViewModel, navController) {
         authViewModel.navigationEvents.collect { event ->
@@ -78,11 +111,25 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
             composable(Screen.Login.route) {
                 LoginScreen(state = loginState, onEvent = authViewModel::onEvent, onLoginSuccess = { })
             }
-            composable(Screen.Home.route) { HomeScreen(navController) }
+            composable(Screen.Home.route) { HomeScreen(navController, projectsViewModel) }
             composable(Screen.Profile.route) {
-                ProfileScreen(authViewModel) { authViewModel.logout() }
+                ProfileScreen(authViewModel, projectsViewModel) { authViewModel.logout() }
             }
-            composable(Screen.Task.route) { TaskSreen() }
+            composable(Screen.Task.route) { entry ->
+                val projectId = entry.arguments?.getString("projectId").orEmpty()
+                TaskSreen(
+                    projectId = projectId,
+                    viewModel = projectsViewModel,
+                    navController = navController,
+                    onOpenChat = { navController.navigate("chat/$projectId") }
+                )
+            }
+            composable(Screen.Chat.route) { entry ->
+                val projectId = entry.arguments?.getString("projectId").orEmpty()
+                val projectName = projectsViewModel.state.collectAsState().value.selectedProject?.name
+                    ?: "Chat do projeto"
+                ChatScreen(projectId, projectName, navController)
+            }
         }
     }
 }

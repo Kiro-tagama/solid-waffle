@@ -14,15 +14,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
+import com.example.solidwaffleapp.ui.components.WaffleTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,6 +27,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.solidwaffleapp.ui.components.WaffleButton
+import com.example.solidwaffleapp.ui.components.WaffleOutlinedButton
+import com.example.solidwaffleapp.ui.components.WaffleTextButton
 
 data class LoginState(
     val isLogin: Boolean = true,
@@ -86,6 +86,24 @@ fun LoginScreenRegisterWithStatePreview() {
     )
 }
 
+@Preview(name = "Login com erro")
+@Composable
+fun LoginScreenErrorPreview() {
+    LoginScreen(
+        state = LoginState(isLogin = true, email = "email-inválido", error = "Não foi possível entrar. Verifique seus dados."),
+        onLoginSuccess = {}, onEvent = {}
+    )
+}
+
+@Preview(name = "Cadastro carregando")
+@Composable
+fun RegisterLoadingPreview() {
+    LoginScreen(
+        state = LoginState(isLogin = false, name = "Rodrigo Silva", email = "rodrigo@example.com", password = "senha123", isLoading = true),
+        onLoginSuccess = {}, onEvent = {}
+    )
+}
+
 @Composable
 fun LoginScreen(
     state: LoginState,
@@ -114,7 +132,7 @@ fun LoginScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 if (!state.isLogin) {
-                    OutlinedTextField(
+                    WaffleTextField(
                         value = state.name,
                         onValueChange = { onEvent(LoginEvent.NameChanged(it)) },
                         label = { Text("Nome") }, modifier = Modifier.fillMaxWidth(),
@@ -126,7 +144,7 @@ fun LoginScreen(
                     )
                 }
 
-                OutlinedTextField(
+                WaffleTextField(
                     value = state.email,
                     onValueChange = { onEvent(LoginEvent.EmailChanged(it)) },
                     label = { Text("Email") }, modifier = Modifier.fillMaxWidth(),
@@ -137,7 +155,7 @@ fun LoginScreen(
                     } else null,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
                 )
-                OutlinedTextField(
+                WaffleTextField(
                     value = state.password,
                     onValueChange = { onEvent(LoginEvent.PasswordChanged(it)) },
                     label = { Text("Senha") }, modifier = Modifier.fillMaxWidth(),
@@ -157,7 +175,7 @@ fun LoginScreen(
                     )
                 }
                 Spacer(Modifier.height(12.dp))
-                Button(
+                WaffleButton(
                     onClick = { onEvent(LoginEvent.LoginClicked) },
                     modifier = Modifier.fillMaxWidth().height(50.dp),
                     enabled = canSubmit
@@ -169,7 +187,7 @@ fun LoginScreen(
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(if (state.isLogin) "Não tem uma conta?" else "Já tem uma conta?")
-                    TextButton(
+                    WaffleTextButton(
                         onClick = { onEvent(LoginEvent.AltForm) },
                         enabled = !state.isLoading
                     ) {
@@ -185,7 +203,7 @@ fun LoginScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    OutlinedButton(
+                    WaffleOutlinedButton(
                         onClick = { onEvent(LoginEvent.GoogleLoginClicked) },
                         modifier = Modifier
                             .weight(1f)
@@ -195,7 +213,7 @@ fun LoginScreen(
                         Text("Entrar com Google")
                     }
 
-                    OutlinedButton(
+                    WaffleOutlinedButton(
                         onClick = { onEvent(LoginEvent.GitHubLoginClicked) },
                         modifier = Modifier
                             .weight(1f)
