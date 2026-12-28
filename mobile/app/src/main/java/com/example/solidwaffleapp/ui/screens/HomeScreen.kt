@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -20,14 +21,14 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
+import com.example.solidwaffleapp.ui.components.WaffleCard
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import com.example.solidwaffleapp.ui.components.WaffleTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -224,7 +225,7 @@ private fun HomeScreenContent(
 
 @Composable
 private fun ProjectCard(project: Project, canEdit: Boolean, onClick: () -> Unit, onEdit: () -> Unit) {
-    Card(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
+    WaffleCard(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
         Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(project.name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
@@ -311,7 +312,7 @@ private fun NotificationListDialog(
 
 @Composable
 private fun NotificationRow(notification: Notification) {
-    Card(Modifier.fillMaxWidth()) {
+    WaffleCard(Modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(notification.message, style = MaterialTheme.typography.bodyMedium)
             Text(
@@ -340,7 +341,7 @@ private fun ProjectEditorDialog(
         title = { Text(if (project == null) "Adicionar projeto" else "Editar projeto") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedTextField(
+                WaffleTextField(
                     value = name,
                     onValueChange = { name = it },
                     label = { Text("Nome") },
@@ -348,7 +349,7 @@ private fun ProjectEditorDialog(
                     enabled = !saving,
                     isError = name.isBlank()
                 )
-                OutlinedTextField(
+                WaffleTextField(
                     value = description,
                     onValueChange = { description = it },
                     label = { Text("Descrição") },
@@ -356,24 +357,32 @@ private fun ProjectEditorDialog(
                     minLines = 2,
                     maxLines = 4
                 )
-                if (project != null) {
-                    WaffleTextButton(onClick = onDelete, enabled = !saving) {
-                        Icon(Icons.Filled.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error)
-                        Text("Excluir projeto", color = MaterialTheme.colorScheme.error)
-                    }
-                }
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             }
         },
         confirmButton = {
-            WaffleButton(onClick = { onSave(name, description) }, enabled = !saving && name.isNotBlank()) {
-                if (saving) CircularProgressIndicator()
-                else Text(if (project == null) "Criar" else "Salvar")
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (project != null) {
+                    WaffleTextButton(onClick = onDelete, enabled = !saving) {
+                        Icon(Icons.Filled.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error)
+                        Text("Excluir", color = MaterialTheme.colorScheme.error)
+                    }
+                }
+                WaffleTextButton(onClick = onDismiss, enabled = !saving) { Text("Cancelar") }
+                WaffleTextButton(
+                    onClick = { onSave(name, description) },
+                    enabled = !saving && name.isNotBlank()
+                ) {
+                    if (saving) CircularProgressIndicator(modifier = Modifier.size(18.dp))
+                    else Text(if (project == null) "Criar" else "Salvar", color = MaterialTheme.colorScheme.primary)
+                }
             }
         },
-        dismissButton = {
-            WaffleTextButton(onClick = onDismiss, enabled = !saving) { Text("Cancelar") }
-        }
+        dismissButton = {}
     )
 }
 

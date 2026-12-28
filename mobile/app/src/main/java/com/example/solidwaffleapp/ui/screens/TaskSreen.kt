@@ -24,7 +24,7 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
+import com.example.solidwaffleapp.ui.components.WaffleCard
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -32,7 +32,7 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import com.example.solidwaffleapp.ui.components.WaffleTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
@@ -338,7 +338,7 @@ private fun TaskCard(task: Task, onClick: () -> Unit, onStatusChange: (TaskStatu
                 )
             }
         }
-        Card(
+        WaffleCard(
             Modifier
                 .fillMaxWidth()
                 .offset { IntOffset(dragDistance.roundToInt(), 0) }
@@ -398,14 +398,14 @@ private fun TaskEditorDialog(
         title = { Text(if (task == null) "Nova tarefa" else "Editar tarefa") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedTextField(
+                WaffleTextField(
                     value = title,
                     onValueChange = { title = it },
                     label = { Text("Título") },
                     singleLine = true,
                     enabled = !saving
                 )
-                OutlinedTextField(
+                WaffleTextField(
                     value = description,
                     onValueChange = { description = it },
                     label = { Text("Descrição") },
@@ -481,7 +481,7 @@ private val TaskStatus.label: String
 
 @Composable
 private fun TaskCountsSummary(tasks: List<Task>) {
-    Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
+    WaffleCard(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("${tasks.size} tarefas no total", style = MaterialTheme.typography.titleSmall)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -533,8 +533,8 @@ private fun ProjectEditDialog(
         title = { Text("Editar projeto") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Nome") }, enabled = !saving, singleLine = true)
-                OutlinedTextField(value = description, onValueChange = { description = it }, label = { Text("Descrição") }, enabled = !saving, minLines = 3, maxLines = 6)
+                WaffleTextField(value = name, onValueChange = { name = it }, label = { Text("Nome") }, enabled = !saving, singleLine = true)
+                WaffleTextField(value = description, onValueChange = { description = it }, label = { Text("Descrição") }, enabled = !saving, minLines = 3, maxLines = 6)
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             }
         },

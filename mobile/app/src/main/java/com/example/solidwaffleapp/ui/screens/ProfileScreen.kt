@@ -9,10 +9,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Card
+import com.example.solidwaffleapp.ui.components.WaffleCard
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import com.example.solidwaffleapp.ui.components.WaffleTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -106,6 +106,7 @@ private fun ProfileScreenContent(
             WaffleOutlinedButton(onClick = onRefresh, enabled = !loading && !saving, modifier = Modifier.fillMaxWidth()) {
                 Text("Atualizar perfil")
             }
+            Spacer(Modifier.height(12.dp))
             WaffleButton(onClick = onLogout, enabled = !saving, modifier = Modifier.fillMaxWidth()) { Text("Sair") }
         }
     }
@@ -114,14 +115,14 @@ private fun ProfileScreenContent(
 @Composable
 private fun ProfileDetails(profile: Profile, projectCount: Int, projectsLoading: Boolean, onEdit: () -> Unit) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Card(Modifier.fillMaxWidth()) {
+        WaffleCard(Modifier.fillMaxWidth()) {
             Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("Dados pessoais", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                 ProfileField("Nome", profile.name)
                 ProfileField("Email", profile.email)
             }
         }
-        Card(Modifier.fillMaxWidth()) {
+        WaffleCard(Modifier.fillMaxWidth()) {
             Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Projetos", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                 Text(
@@ -131,7 +132,7 @@ private fun ProfileDetails(profile: Profile, projectCount: Int, projectsLoading:
                 )
             }
         }
-        Card(Modifier.fillMaxWidth()) {
+        WaffleCard(Modifier.fillMaxWidth()) {
             Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Acesso", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                 ProfileField(
@@ -164,8 +165,8 @@ private fun ProfileEditForm(
     var email by remember(profile.id) { mutableStateOf(profile.email) }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Editar informações", style = MaterialTheme.typography.titleMedium)
-        OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Nome") }, enabled = !saving, singleLine = true, modifier = Modifier.fillMaxWidth())
-        OutlinedTextField(value = email, onValueChange = { email = it }, label = { Text("Email") }, enabled = !saving, singleLine = true, modifier = Modifier.fillMaxWidth())
+        WaffleTextField(value = name, onValueChange = { name = it }, label = { Text("Nome") }, enabled = !saving, singleLine = true, modifier = Modifier.fillMaxWidth())
+        WaffleTextField(value = email, onValueChange = { email = it }, label = { Text("Email") }, enabled = !saving, singleLine = true, modifier = Modifier.fillMaxWidth())
         error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         WaffleButton(onClick = { onSave(name, email) }, enabled = !saving, modifier = Modifier.fillMaxWidth()) {
             if (saving) CircularProgressIndicator() else Text("Salvar alterações")

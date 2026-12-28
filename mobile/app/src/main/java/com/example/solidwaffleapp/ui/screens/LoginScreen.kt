@@ -17,7 +17,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import com.example.solidwaffleapp.ui.components.WaffleTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -132,7 +132,7 @@ fun LoginScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 if (!state.isLogin) {
-                    OutlinedTextField(
+                    WaffleTextField(
                         value = state.name,
                         onValueChange = { onEvent(LoginEvent.NameChanged(it)) },
                         label = { Text("Nome") }, modifier = Modifier.fillMaxWidth(),
@@ -144,7 +144,7 @@ fun LoginScreen(
                     )
                 }
 
-                OutlinedTextField(
+                WaffleTextField(
                     value = state.email,
                     onValueChange = { onEvent(LoginEvent.EmailChanged(it)) },
                     label = { Text("Email") }, modifier = Modifier.fillMaxWidth(),
@@ -155,7 +155,7 @@ fun LoginScreen(
                     } else null,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
                 )
-                OutlinedTextField(
+                WaffleTextField(
                     value = state.password,
                     onValueChange = { onEvent(LoginEvent.PasswordChanged(it)) },
                     label = { Text("Senha") }, modifier = Modifier.fillMaxWidth(),
