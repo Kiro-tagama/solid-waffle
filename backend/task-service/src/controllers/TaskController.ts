@@ -1,35 +1,33 @@
-import { Request, Response } from 'express';
-import { Task, ITask } from '../models/Task';
+import { Response } from 'express';
+import { Task } from '../models/Task';
 import { Project } from '../models/Project';
+import { AuthRequest } from '../middleware/auth';
+
+const isMember = (project: { members: { toString(): string }[] }, userId: string) =>
+    project.members.some((member) => member.toString() === userId);
 
 export class TaskController {
-    // Criar nova tarefa
-    async create(req: Request, res: Response) {
+    async create(req: AuthRequest, res: Response) {
         try {
-            const { title, description, projectId, assignedTo, priority, dueDate } = req.body;
-            const createdBy = req.user.id;
-
-            // Verificar se o projeto existe e se o usuário tem acesso
-            const project = await Project.findById(projectId);
-            if (!project) {
-                return res.status(404).json({ message: 'Projeto não encontrado' });
+            const { title, description, projectId, assignedTo, dueDate } = req.body;
+            if (!title || !projectId) {
+                return res.status(400).json({ message: 'Título e projeto são obrigatórios' });
             }
 
-            // Verificar se o usuário é membro do projeto
-            if (!project.members.includes(createdBy)) {
+            const project = await Project.findById(projectId);
+            if (!project) return res.status(404).json({ message: 'Projeto não encontrado' });
+            if (!isMember(project, req.user.id)) {
                 return res.status(403).json({ message: 'Sem permissão para criar tarefas neste projeto' });
             }
 
             const task = new Task({
                 title,
                 description,
-                project: projectId,
+                projectId,
                 assignedTo,
-                createdBy,
-                priority,
+                createdBy: req.user.id,
                 dueDate
             });
-
             await task.save();
             res.status(201).json(task);
         } catch (error) {
@@ -37,88 +35,69 @@ export class TaskController {
         }
     }
 
-    // Listar tarefas de um projeto
-    async list(req: Request, res: Response) {
+    async list(req: AuthRequest, res: Response) {
         try {
             const { projectId, status, assignedTo, priority } = req.query;
-            const userId = req.user.id;
+            if (typeof projectId !== 'string' || !projectId) {
+                return res.status(400).json({ message: 'projectId é obrigatório' });
+            }
 
-            // Construir query
-            const query: any = { project: projectId };
+            const project = await Project.findById(projectId);
+            if (!project) return res.status(404).json({ message: 'Projeto não encontrado' });
+            if (!isMember(project, req.user.id)) {
+                return res.status(403).json({ message: 'Sem permissão para ver tarefas deste projeto' });
+            }
 
-            // Adicionar filtros se fornecidos
+            const query: Record<string, unknown> = { projectId };
             if (status) query.status = status;
             if (assignedTo) query.assignedTo = assignedTo;
             if (priority) query.priority = priority;
-
-            // Verificar se o usuário tem acesso ao projeto
-            const project = await Project.findById(projectId);
-            if (!project) {
-                return res.status(404).json({ message: 'Projeto não encontrado' });
-            }
-
-            if (!project.members.includes(userId)) {
-                return res.status(403).json({ message: 'Sem permissão para ver tarefas deste projeto' });
-            }
 
             const tasks = await Task.find(query)
                 .populate('assignedTo', 'name email')
                 .populate('createdBy', 'name email')
                 .sort({ createdAt: -1 });
-
             res.json(tasks);
         } catch (error) {
             res.status(500).json({ message: 'Erro ao listar tarefas', error });
         }
     }
 
-    // Obter tarefa específica
-    async get(req: Request, res: Response) {
+    async get(req: AuthRequest, res: Response) {
         try {
             const task = await Task.findById(req.params.id)
                 .populate('assignedTo', 'name email')
                 .populate('createdBy', 'name email');
+            if (!task) return res.status(404).json({ message: 'Tarefa não encontrada' });
 
-            if (!task) {
-                return res.status(404).json({ message: 'Tarefa não encontrada' });
-            }
-
-            // Verificar se o usuário tem acesso ao projeto
-            const project = await Project.findById(task.project);
-            if (!project.members.includes(req.user.id)) {
+            const project = await Project.findById(task.projectId);
+            if (!project) return res.status(404).json({ message: 'Projeto não encontrado' });
+            if (!isMember(project, req.user.id)) {
                 return res.status(403).json({ message: 'Sem permissão para ver esta tarefa' });
             }
-
             res.json(task);
         } catch (error) {
             res.status(500).json({ message: 'Erro ao buscar tarefa', error });
         }
     }
 
-    // Atualizar tarefa
-    async update(req: Request, res: Response) {
+    async update(req: AuthRequest, res: Response) {
         try {
-            const { title, description, status, assignedTo, priority, dueDate } = req.body;
+            const { title, description, status, assignedTo, dueDate } = req.body;
             const task = await Task.findById(req.params.id);
+            if (!task) return res.status(404).json({ message: 'Tarefa não encontrada' });
 
-            if (!task) {
-                return res.status(404).json({ message: 'Tarefa não encontrada' });
-            }
-
-            // Verificar se o usuário tem acesso ao projeto
-            const project = await Project.findById(task.project);
-            if (!project.members.includes(req.user.id)) {
+            const project = await Project.findById(task.projectId);
+            if (!project) return res.status(404).json({ message: 'Projeto não encontrado' });
+            if (!isMember(project, req.user.id)) {
                 return res.status(403).json({ message: 'Sem permissão para atualizar esta tarefa' });
             }
 
-            // Atualizar campos
-            if (title) task.title = title;
+            if (title !== undefined) task.title = title;
             if (description !== undefined) task.description = description;
-            if (status) task.status = status;
-            if (assignedTo) task.assignedTo = assignedTo;
-            if (priority) task.priority = priority;
-            if (dueDate) task.dueDate = dueDate;
-
+            if (status !== undefined) task.status = status;
+            if (assignedTo !== undefined) task.assignedTo = assignedTo;
+            if (dueDate !== undefined) task.dueDate = dueDate;
             await task.save();
             res.json(task);
         } catch (error) {
@@ -126,19 +105,14 @@ export class TaskController {
         }
     }
 
-    // Deletar tarefa
-    async delete(req: Request, res: Response) {
+    async delete(req: AuthRequest, res: Response) {
         try {
             const task = await Task.findById(req.params.id);
+            if (!task) return res.status(404).json({ message: 'Tarefa não encontrada' });
 
-            if (!task) {
-                return res.status(404).json({ message: 'Tarefa não encontrada' });
-            }
-
-            // Verificar se o usuário é o criador da tarefa ou dono do projeto
-            const project = await Project.findById(task.project);
-            if (task.createdBy.toString() !== req.user.id &&
-                project.owner.toString() !== req.user.id) {
+            const project = await Project.findById(task.projectId);
+            if (!project) return res.status(404).json({ message: 'Projeto não encontrado' });
+            if (task.createdBy.toString() !== req.user.id && project.owner.toString() !== req.user.id) {
                 return res.status(403).json({ message: 'Sem permissão para deletar esta tarefa' });
             }
 
@@ -149,23 +123,18 @@ export class TaskController {
         }
     }
 
-    // Atualizar status da tarefa
-    async updateStatus(req: Request, res: Response) {
+    async updateStatus(req: AuthRequest, res: Response) {
         try {
-            const { status } = req.body;
             const task = await Task.findById(req.params.id);
+            if (!task) return res.status(404).json({ message: 'Tarefa não encontrada' });
 
-            if (!task) {
-                return res.status(404).json({ message: 'Tarefa não encontrada' });
-            }
-
-            // Verificar se o usuário tem acesso ao projeto
-            const project = await Project.findById(task.project);
-            if (!project.members.includes(req.user.id)) {
+            const project = await Project.findById(task.projectId);
+            if (!project) return res.status(404).json({ message: 'Projeto não encontrado' });
+            if (!isMember(project, req.user.id)) {
                 return res.status(403).json({ message: 'Sem permissão para atualizar esta tarefa' });
             }
 
-            task.status = status;
+            task.status = req.body.status;
             await task.save();
             res.json(task);
         } catch (error) {
@@ -173,32 +142,25 @@ export class TaskController {
         }
     }
 
-    // Atribuir tarefa a um usuário
-    async assignTask(req: Request, res: Response) {
+    async assignTask(req: AuthRequest, res: Response) {
         try {
-            const { assignedTo } = req.body;
             const task = await Task.findById(req.params.id);
+            if (!task) return res.status(404).json({ message: 'Tarefa não encontrada' });
 
-            if (!task) {
-                return res.status(404).json({ message: 'Tarefa não encontrada' });
-            }
-
-            // Verificar se o usuário tem acesso ao projeto
-            const project = await Project.findById(task.project);
-            if (!project.members.includes(req.user.id)) {
+            const project = await Project.findById(task.projectId);
+            if (!project) return res.status(404).json({ message: 'Projeto não encontrado' });
+            if (!isMember(project, req.user.id)) {
                 return res.status(403).json({ message: 'Sem permissão para atribuir esta tarefa' });
             }
-
-            // Verificar se o usuário atribuído é membro do projeto
-            if (!project.members.includes(assignedTo)) {
+            if (!isMember(project, req.body.assignedTo)) {
                 return res.status(400).json({ message: 'Usuário não é membro do projeto' });
             }
 
-            task.assignedTo = assignedTo;
+            task.assignedTo = req.body.assignedTo;
             await task.save();
             res.json(task);
         } catch (error) {
             res.status(500).json({ message: 'Erro ao atribuir tarefa', error });
         }
     }
-} 
+}

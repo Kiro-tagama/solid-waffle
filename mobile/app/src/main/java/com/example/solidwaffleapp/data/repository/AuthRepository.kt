@@ -1,6 +1,6 @@
 package com.example.solidwaffleapp.data.repository
 
-import com.example.solidwaffleapp.data.api.ApiService
+import com.example.solidwaffleapp.data.api.UserApiService
 import com.example.solidwaffleapp.data.model.LoginRequest
 import com.example.solidwaffleapp.data.model.Profile
 import com.example.solidwaffleapp.data.model.RegisterRequest
@@ -8,7 +8,7 @@ import com.example.solidwaffleapp.data.store.UserSessionStore
 import retrofit2.HttpException
 
 class AuthRepository(
-    private val api: ApiService,
+    private val api: UserApiService,
     private val sessionStore: UserSessionStore
 ) {
     val profile = sessionStore.profile

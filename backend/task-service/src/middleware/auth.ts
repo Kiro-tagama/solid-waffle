@@ -1,37 +1,33 @@
-import { Request, Response, NextFunction } from 'express';
+import { NextFunction, Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
 
-interface AuthRequest extends Request {
-    user?: {
+export interface AuthRequest extends Request {
+    user: {
         id: string;
         email: string;
     };
 }
 
-export const authMiddleware = async (
-    req: AuthRequest,
-    res: Response,
-    next: NextFunction
-) => {
+interface TokenPayload {
+    id?: string;
+    userId?: string;
+    email?: string;
+}
+
+export const authMiddleware = (req: Request, res: Response, next: NextFunction) => {
+    const [scheme, token] = (req.headers.authorization || '').split(' ');
+    if (scheme?.toLowerCase() !== 'bearer' || !token) {
+        return res.status(401).json({ message: 'Token não fornecido' });
+    }
+
     try {
-        const token = req.headers.authorization?.split(' ')[1];
+        const decoded = jwt.verify(token, process.env.JWT_SECRET || 'your-secret-key') as TokenPayload;
+        const userId = decoded.userId || decoded.id;
+        if (!userId) return res.status(401).json({ message: 'Token inválido' });
 
-        if (!token) {
-            return res.status(401).json({ message: 'Token não fornecido' });
-        }
-
-        const decoded = jwt.verify(token, process.env.JWT_SECRET || 'your-secret-key') as {
-            id: string;
-            email: string;
-        };
-
-        req.user = {
-            id: decoded.id,
-            email: decoded.email
-        };
-
+        (req as AuthRequest).user = { id: userId, email: decoded.email || '' };
         next();
-    } catch (error) {
+    } catch {
         return res.status(401).json({ message: 'Token inválido' });
     }
-}; 
+};

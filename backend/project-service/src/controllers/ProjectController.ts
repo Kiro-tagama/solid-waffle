@@ -1,9 +1,10 @@
-import { Request, Response } from 'express';
+import { Response } from 'express';
 import { Project, IProject } from '../models/Project';
+import { AuthRequest } from '../middleware/auth';
 
 export class ProjectController {
     // Criar novo projeto
-    async create(req: Request, res: Response) {
+    async create(req: AuthRequest, res: Response) {
         try {
             const { name, description } = req.body;
             const owner = req.user.id; // Vem do middleware de autenticação
@@ -16,6 +17,7 @@ export class ProjectController {
             });
 
             await project.save();
+            await project.populate('owner', 'name email');
             res.status(201).json(project);
         } catch (error) {
             res.status(500).json({ message: 'Erro ao criar projeto', error });
@@ -23,7 +25,7 @@ export class ProjectController {
     }
 
     // Listar projetos do usuário
-    async list(req: Request, res: Response) {
+    async list(req: AuthRequest, res: Response) {
         try {
             const userId = req.user.id;
             const projects = await Project.find({
@@ -40,7 +42,7 @@ export class ProjectController {
     }
 
     // Obter projeto específico
-    async get(req: Request, res: Response) {
+    async get(req: AuthRequest, res: Response) {
         try {
             const project = await Project.findById(req.params.id)
                 .populate('owner', 'name email')
@@ -57,7 +59,7 @@ export class ProjectController {
     }
 
     // Atualizar projeto
-    async update(req: Request, res: Response) {
+    async update(req: AuthRequest, res: Response) {
         try {
             const { name, description } = req.body;
             const project = await Project.findById(req.params.id);
@@ -75,6 +77,7 @@ export class ProjectController {
             project.description = description || project.description;
 
             await project.save();
+            await project.populate('owner', 'name email');
             res.json(project);
         } catch (error) {
             res.status(500).json({ message: 'Erro ao atualizar projeto', error });
@@ -82,7 +85,7 @@ export class ProjectController {
     }
 
     // Deletar projeto
-    async delete(req: Request, res: Response) {
+    async delete(req: AuthRequest, res: Response) {
         try {
             const project = await Project.findById(req.params.id);
 
@@ -103,7 +106,7 @@ export class ProjectController {
     }
 
     // Adicionar membro ao projeto
-    async addMember(req: Request, res: Response) {
+    async addMember(req: AuthRequest, res: Response) {
         try {
             const { userId } = req.body;
             const project = await Project.findById(req.params.id);
@@ -118,7 +121,7 @@ export class ProjectController {
             }
 
             // Verificar se o usuário já é membro
-            if (project.members.includes(userId)) {
+            if (project.members.some(member => member.toString() === userId)) {
                 return res.status(400).json({ message: 'Usuário já é membro do projeto' });
             }
 
@@ -132,7 +135,7 @@ export class ProjectController {
     }
 
     // Remover membro do projeto
-    async removeMember(req: Request, res: Response) {
+    async removeMember(req: AuthRequest, res: Response) {
         try {
             const { userId } = req.body;
             const project = await Project.findById(req.params.id);
@@ -161,4 +164,4 @@ export class ProjectController {
             res.status(500).json({ message: 'Erro ao remover membro', error });
         }
     }
-} 
+}

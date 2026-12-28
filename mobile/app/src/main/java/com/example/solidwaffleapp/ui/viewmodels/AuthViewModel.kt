@@ -12,6 +12,7 @@ import com.example.solidwaffleapp.data.api.ApiClient
 import com.example.solidwaffleapp.data.model.Profile
 import com.example.solidwaffleapp.data.model.AuthResponse
 import com.example.solidwaffleapp.data.store.UserSessionStore
+import com.example.solidwaffleapp.data.trace.AppTrace
 import com.example.solidwaffleapp.ui.screens.LoginEvent
 import com.example.solidwaffleapp.ui.screens.LoginState
 import kotlinx.coroutines.channels.Channel
@@ -57,6 +58,7 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
     }
 
     fun onEvent(event: LoginEvent) {
+        AppTrace.event("auth", "event=${event.javaClass.simpleName}")
         when (event) {
             is LoginEvent.EmailChanged -> _state.update { it.copy(email = event.email, error = null) }
             is LoginEvent.NameChanged -> _state.update { it.copy(name = event.name, error = null) }
@@ -155,25 +157,39 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
             return
         }
         viewModelScope.launch {
+            AppTrace.event("auth", if (form.isLogin) "login started" else "registration started")
             _state.update { it.copy(isLoading = true, error = null) }
             runCatching {
                 if (form.isLogin) repository.login(form.email.trim(), form.password)
                 else repository.register(form.name.trim(), form.email.trim(), form.password)
             }.onSuccess {
+                AppTrace.event("auth", if (form.isLogin) "login succeeded" else "registration succeeded")
                 _state.update { it.copy(isLoading = false, loginSuccess = true) }
                 navigationChannel.send(NavigationEvent.NavigateToHome)
             }.onFailure { error ->
+                AppTrace.event("auth", "authentication failed type=${error.javaClass.simpleName}")
                 _state.update { it.copy(isLoading = false, error = repository.messageFor(error)) }
             }
         }
     }
 
     fun refreshProfile() {
-        TODO("Not yet implemented")
+        viewModelScope.launch {
+            _profileLoading.value = true
+            _profileError.value = null
+            runCatching { repository.refreshProfile() }
+                .onFailure { _profileError.value = repository.messageFor(it) }
+            _profileLoading.value = false
+        }
     }
 
     fun logout() {
-        TODO("Not yet implemented")
+        viewModelScope.launch {
+            AppTrace.event("auth", "logout started")
+            repository.logout()
+            AppTrace.event("auth", "logout completed")
+            navigationChannel.send(NavigationEvent.NavigateToLogin)
+        }
     }
 
     class Factory(private val repository: AuthRepository) : ViewModelProvider.Factory {
@@ -186,5 +202,5 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
 }
 
 fun authViewModelFactory(context: android.content.Context) = AuthViewModel.Factory(
-    AuthRepository(ApiClient.apiService, UserSessionStore(context))
+    AuthRepository(ApiClient.userService, UserSessionStore(context))
 )

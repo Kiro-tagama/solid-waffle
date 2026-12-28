@@ -1,6 +1,7 @@
 package com.example.solidwaffleapp.data.model
 
 import java.util.Date
+import com.google.gson.annotations.SerializedName
 
 data class User(
     val id: String? = null,
@@ -13,11 +14,14 @@ data class User(
 )
 
 data class Profile(
+    @SerializedName(value = "_id", alternate = ["id"])
     val id: String,
     val name: String,
     val email: String,
     val provider: String
 )
+
+data class UserListResponse(val count: Int, val users: List<Profile>)
 
 data class RegisterRequest(val name: String, val email: String, val password: String)
 
