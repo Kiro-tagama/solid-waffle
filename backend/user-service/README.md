@@ -1,26 +1,26 @@
-# User Authentication Microservice / Microserviço de Autenticação de Usuários / 用户认证微服务 / Benutzerauthentifizierungs-Mikrodienst / Microservitium Authentificationis Usuarii / Микросервис аутентификации пользователей
+# User Authentication Microservice / MicroserviÃ§o de AutenticaÃ§Ã£o de UsuÃ¡rios / ç”¨æˆ·è®¤è¯å¾®æœåŠ¡ / Benutzerauthentifizierungs-Mikrodienst / Microservitium Authentificationis Usuarii / ÐœÐ¸ÐºÑ€Ð¾ÑÐµÑ€Ð²Ð¸Ñ Ð°ÑƒÑ‚ÐµÐ½Ñ‚Ð¸Ñ„Ð¸ÐºÐ°Ñ†Ð¸Ð¸ Ð¿Ð¾Ð»ÑŒÐ·Ð¾Ð²Ð°Ñ‚ÐµÐ»ÐµÐ¹
 
-## Português (BR)
+## PortuguÃªs (BR)
 
-### Introdução
-Este é um microserviço de autenticação que utiliza OAuth 2.0 com Google e JWT para gerenciar a autenticação de usuários. O serviço é projetado para ser integrado em uma arquitetura de microserviços e pode ser facilmente configurado com Nginx como proxy reverso.
+### IntroduÃ§Ã£o
+Este Ã© um microserviÃ§o de autenticaÃ§Ã£o que utiliza OAuth 2.0 com Google e JWT para gerenciar a autenticaÃ§Ã£o de usuÃ¡rios. O serviÃ§o Ã© projetado para ser integrado em uma arquitetura de microserviÃ§os e pode ser facilmente configurado com Nginx como proxy reverso.
 
-### Características
-- Autenticação via Google OAuth 2.0
-- Geração e validação de tokens JWT
+### CaracterÃ­sticas
+- AutenticaÃ§Ã£o via Google OAuth 2.0
+- GeraÃ§Ã£o e validaÃ§Ã£o de tokens JWT
 - Endpoints protegidos
-- Integração com Nginx
+- IntegraÃ§Ã£o com Nginx
 - Suporte a CORS
 
-### Configuração
-1. Instale as dependências:
+### ConfiguraÃ§Ã£o
+1. Instale as dependÃªncias:
 ```bash
 npm install
 ```
 
-2. Configure as variáveis de ambiente:
+2. Configure as variÃ¡veis de ambiente:
    - Copie o arquivo `.env.example` para `.env`
-   - Preencha as variáveis com seus valores:
+   - Preencha as variÃ¡veis com seus valores:
      ```
      # Server Configuration
      PORT=3001
@@ -31,7 +31,7 @@ npm install
      MONGODB_TEST_URI=mongodb://localhost:27017/user-service-test
 
      # JWT Configuration
-     JWT_SECRET=your-super-secret-jwt-key-change-in-production
+JWT_SECRET=development-only-change-to-a-long-random-secret-before-production
 
      # Google OAuth Configuration
      GOOGLE_CLIENT_ID=your-google-client-id
@@ -42,23 +42,23 @@ npm install
 3. Configure o Google OAuth:
    - Acesse o [Google Cloud Console](https://console.cloud.google.com)
    - Crie um novo projeto ou selecione um existente
-   - Vá para "APIs & Services" > "Credentials"
+   - VÃ¡ para "APIs & Services" > "Credentials"
    - Crie uma nova credencial OAuth 2.0
    - Configure as URLs de redirecionamento autorizadas:
      - `http://localhost:3001/auth/google/callback` (desenvolvimento)
-     - `https://seu-dominio.com/auth/google/callback` (produção)
+     - `https://seu-dominio.com/auth/google/callback` (produÃ§Ã£o)
    - Copie o Client ID e Client Secret para o arquivo `.env`
 
-4. Inicie o serviço:
+4. Inicie o serviÃ§o:
 ```bash
 npm run dev
 ```
 
 ### Endpoints
-- `GET /auth/google` - Inicia o processo de autenticação Google
+- `GET /auth/google` - Inicia o processo de autenticaÃ§Ã£o Google
 - `GET /auth/google/callback` - Callback do Google OAuth
 - `GET /profile` - Rota protegida que requer JWT
-- `GET /` - Health check do serviço
+- `GET /` - Health check do serviÃ§o
 
 ---
 
@@ -82,7 +82,7 @@ npm install
 
 2. Configure environment variables:
    - Copie o arquivo `.env.example` para `.env`
-   - Preencha as variáveis com seus valores:
+   - Preencha as variÃ¡veis com seus valores:
      ```
      # Server Configuration
      PORT=3001
@@ -93,7 +93,7 @@ npm install
      MONGODB_TEST_URI=mongodb://localhost:27017/user-service-test
 
      # JWT Configuration
-     JWT_SECRET=your-super-secret-jwt-key-change-in-production
+JWT_SECRET=development-only-change-to-a-long-random-secret-before-production
 
      # Google OAuth Configuration
      GOOGLE_CLIENT_ID=your-google-client-id
@@ -104,11 +104,11 @@ npm install
 3. Configure o Google OAuth:
    - Acesse o [Google Cloud Console](https://console.cloud.google.com)
    - Crie um novo projeto ou selecione um existente
-   - Vá para "APIs & Services" > "Credentials"
+   - VÃ¡ para "APIs & Services" > "Credentials"
    - Crie uma nova credencial OAuth 2.0
    - Configure as URLs de redirecionamento autorizadas:
      - `http://localhost:3001/auth/google/callback` (desenvolvimento)
-     - `https://seu-dominio.com/auth/google/callback` (produção)
+     - `https://seu-dominio.com/auth/google/callback` (produÃ§Ã£o)
    - Copie o Client ID e Client Secret para o arquivo `.env`
 
 4. Start the service:
@@ -124,27 +124,27 @@ npm run dev
 
 ---
 
-## 中文 (Chinese)
+## ä¸­æ–‡ (Chinese)
 
-### 简介 (Introduction)
-这是一个使用 Google OAuth 2.0 和 JWT 进行用户认证管理的微服务。该服务设计用于集成到微服务架构中，可以轻松配置 Nginx 作为反向代理。
+### ç®€ä»‹ (Introduction)
+è¿™æ˜¯ä¸€ä¸ªä½¿ç”¨ Google OAuth 2.0 å’Œ JWT è¿›è¡Œç”¨æˆ·è®¤è¯ç®¡ç†çš„å¾®æœåŠ¡ã€‚è¯¥æœåŠ¡è®¾è®¡ç”¨äºŽé›†æˆåˆ°å¾®æœåŠ¡æž¶æž„ä¸­ï¼Œå¯ä»¥è½»æ¾é…ç½® Nginx ä½œä¸ºåå‘ä»£ç†ã€‚
 
-### 特点 (Features)
-- Google OAuth 2.0 认证 (Authentication)
-- JWT 令牌生成和验证 (Token Generation and Validation)
-- 受保护的端点 (Protected Endpoints)
-- Nginx 集成 (Nginx Integration)
-- CORS 支持 (CORS Support)
+### ç‰¹ç‚¹ (Features)
+- Google OAuth 2.0 è®¤è¯ (Authentication)
+- JWT ä»¤ç‰Œç”Ÿæˆå’ŒéªŒè¯ (Token Generation and Validation)
+- å—ä¿æŠ¤çš„ç«¯ç‚¹ (Protected Endpoints)
+- Nginx é›†æˆ (Nginx Integration)
+- CORS æ”¯æŒ (CORS Support)
 
-### 设置 (Setup)
-1. 安装依赖 (Install dependencies):
+### è®¾ç½® (Setup)
+1. å®‰è£…ä¾èµ– (Install dependencies):
 ```bash
 npm install
 ```
 
-2. 配置环境变量 (Configure environment variables):
+2. é…ç½®çŽ¯å¢ƒå˜é‡ (Configure environment variables):
    - Copie o arquivo `.env.example` para `.env`
-   - Preencha as variáveis com seus valores:
+   - Preencha as variÃ¡veis com seus valores:
      ```
      # Server Configuration
      PORT=3001
@@ -155,7 +155,7 @@ npm install
      MONGODB_TEST_URI=mongodb://localhost:27017/user-service-test
 
      # JWT Configuration
-     JWT_SECRET=your-super-secret-jwt-key-change-in-production
+JWT_SECRET=development-only-change-to-a-long-random-secret-before-production
 
      # Google OAuth Configuration
      GOOGLE_CLIENT_ID=your-google-client-id
@@ -163,50 +163,50 @@ npm install
      GOOGLE_CALLBACK_URL=http://localhost:3001/auth/google/callback
      ```
 
-3. 配置 Google OAuth:
+3. é…ç½® Google OAuth:
    - Acesse o [Google Cloud Console](https://console.cloud.google.com)
    - Crie um novo projeto ou selecione um existente
-   - Vá para "APIs & Services" > "Credentials"
+   - VÃ¡ para "APIs & Services" > "Credentials"
    - Crie uma nova credencial OAuth 2.0
    - Configure as URLs de redirecionamento autorizadas:
      - `http://localhost:3001/auth/google/callback` (desenvolvimento)
-     - `https://seu-dominio.com/auth/google/callback` (produção)
+     - `https://seu-dominio.com/auth/google/callback` (produÃ§Ã£o)
    - Copie o Client ID e Client Secret para o arquivo `.env`
 
-4. 启动服务 (Start the service):
+4. å¯åŠ¨æœåŠ¡ (Start the service):
 ```bash
 npm run dev
 ```
 
-### 端点 (Endpoints)
-- `GET /auth/google` - 启动 Google 认证 (Initiate Google authentication)
-- `GET /auth/google/callback` - Google OAuth 回调 (Google OAuth callback)
-- `GET /profile` - 需要 JWT 的受保护路由 (Protected route requiring JWT)
-- `GET /` - 服务健康检查 (Service health check)
+### ç«¯ç‚¹ (Endpoints)
+- `GET /auth/google` - å¯åŠ¨ Google è®¤è¯ (Initiate Google authentication)
+- `GET /auth/google/callback` - Google OAuth å›žè°ƒ (Google OAuth callback)
+- `GET /profile` - éœ€è¦ JWT çš„å—ä¿æŠ¤è·¯ç”± (Protected route requiring JWT)
+- `GET /` - æœåŠ¡å¥åº·æ£€æŸ¥ (Service health check)
 
 ---
 
 ## Deutsch
 
-### Einführung
-Dies ist ein Authentifizierungs-Mikrodienst, der OAuth 2.0 mit Google und JWT für die Benutzerauthentifizierung verwendet. Der Dienst ist für die Integration in eine Mikroservice-Architektur konzipiert und kann einfach mit Nginx als Reverse-Proxy konfiguriert werden.
+### EinfÃ¼hrung
+Dies ist ein Authentifizierungs-Mikrodienst, der OAuth 2.0 mit Google und JWT fÃ¼r die Benutzerauthentifizierung verwendet. Der Dienst ist fÃ¼r die Integration in eine Mikroservice-Architektur konzipiert und kann einfach mit Nginx als Reverse-Proxy konfiguriert werden.
 
 ### Funktionen
 - Google OAuth 2.0 Authentifizierung
 - JWT-Token-Generierung und -Validierung
-- Geschützte Endpunkte
+- GeschÃ¼tzte Endpunkte
 - Nginx-Integration
-- CORS-Unterstützung
+- CORS-UnterstÃ¼tzung
 
 ### Einrichtung
-1. Abhängigkeiten installieren:
+1. AbhÃ¤ngigkeiten installieren:
 ```bash
 npm install
 ```
 
 2. Umgebungsvariablen konfigurieren:
    - Copie o arquivo `.env.example` para `.env`
-   - Preencha as variáveis com seus valores:
+   - Preencha as variÃ¡veis com seus valores:
      ```
      # Server Configuration
      PORT=3001
@@ -217,7 +217,7 @@ npm install
      MONGODB_TEST_URI=mongodb://localhost:27017/user-service-test
 
      # JWT Configuration
-     JWT_SECRET=your-super-secret-jwt-key-change-in-production
+JWT_SECRET=development-only-change-to-a-long-random-secret-before-production
 
      # Google OAuth Configuration
      GOOGLE_CLIENT_ID=your-google-client-id
@@ -228,7 +228,7 @@ npm install
 3. Configure o Google OAuth:
    - Acesse o [Google Cloud Console](https://console.cloud.google.com)
    - Crie um novo projeto oder selecione ein existentes
-   - Vá para "APIs & Services" > "Credentials"
+   - VÃ¡ para "APIs & Services" > "Credentials"
    - Crie eine neue Zredential OAuth 2.0
    - Configure die URLs von Weiterleitungen autorisiert:
      - `http://localhost:3001/auth/google/callback` (Entwicklung)
@@ -243,8 +243,8 @@ npm run dev
 ### Endpunkte
 - `GET /auth/google` - Startet die Google-Authentifizierung
 - `GET /auth/google/callback` - Google OAuth-Callback
-- `GET /profile` - Geschützte Route, die JWT erfordert
-- `GET /` - Dienst-Gesundheitsprüfung
+- `GET /profile` - GeschÃ¼tzte Route, die JWT erfordert
+- `GET /` - Dienst-GesundheitsprÃ¼fung
 
 ---
 
@@ -268,7 +268,7 @@ npm install
 
 2. Variabiles ambientes configura:
    - Copie o arquivo `.env.example` para `.env`
-   - Preencha as variáveis com seus valores:
+   - Preencha as variÃ¡veis com seus valores:
      ```
      # Server Configuration
      PORT=3001
@@ -279,7 +279,7 @@ npm install
      MONGODB_TEST_URI=mongodb://localhost:27017/user-service-test
 
      # JWT Configuration
-     JWT_SECRET=your-super-secret-jwt-key-change-in-production
+JWT_SECRET=development-only-change-to-a-long-random-secret-before-production
 
      # Google OAuth Configuration
      GOOGLE_CLIENT_ID=your-google-client-id
@@ -296,29 +296,29 @@ npm run dev
 - `GET /auth/google` - Initiat authentificationem Google
 - `GET /auth/google/callback` - Callback Google OAuth
 - `GET /profile` - Via protecta quae JWT requirit
-- `GET /` - Inspectio sanitatis servitii 
+- `GET /` - Inspectio sanitatis servitii
 
-## Русский
+## Ð ÑƒÑÑÐºÐ¸Ð¹
 
-### Введение
-Это микросервис аутентификации, использующий OAuth 2.0 с Google и JWT для управления аутентификацией пользователей. Сервис разработан для интеграции в архитектуру микросервисов и может быть легко настроен с использованием Nginx в качестве обратного прокси.
+### Ð’Ð²ÐµÐ´ÐµÐ½Ð¸Ðµ
+Ð­Ñ‚Ð¾ Ð¼Ð¸ÐºÑ€Ð¾ÑÐµÑ€Ð²Ð¸Ñ Ð°ÑƒÑ‚ÐµÐ½Ñ‚Ð¸Ñ„Ð¸ÐºÐ°Ñ†Ð¸Ð¸, Ð¸ÑÐ¿Ð¾Ð»ÑŒÐ·ÑƒÑŽÑ‰Ð¸Ð¹ OAuth 2.0 Ñ Google Ð¸ JWT Ð´Ð»Ñ ÑƒÐ¿Ñ€Ð°Ð²Ð»ÐµÐ½Ð¸Ñ Ð°ÑƒÑ‚ÐµÐ½Ñ‚Ð¸Ñ„Ð¸ÐºÐ°Ñ†Ð¸ÐµÐ¹ Ð¿Ð¾Ð»ÑŒÐ·Ð¾Ð²Ð°Ñ‚ÐµÐ»ÐµÐ¹. Ð¡ÐµÑ€Ð²Ð¸Ñ Ñ€Ð°Ð·Ñ€Ð°Ð±Ð¾Ñ‚Ð°Ð½ Ð´Ð»Ñ Ð¸Ð½Ñ‚ÐµÐ³Ñ€Ð°Ñ†Ð¸Ð¸ Ð² Ð°Ñ€Ñ…Ð¸Ñ‚ÐµÐºÑ‚ÑƒÑ€Ñƒ Ð¼Ð¸ÐºÑ€Ð¾ÑÐµÑ€Ð²Ð¸ÑÐ¾Ð² Ð¸ Ð¼Ð¾Ð¶ÐµÑ‚ Ð±Ñ‹Ñ‚ÑŒ Ð»ÐµÐ³ÐºÐ¾ Ð½Ð°ÑÑ‚Ñ€Ð¾ÐµÐ½ Ñ Ð¸ÑÐ¿Ð¾Ð»ÑŒÐ·Ð¾Ð²Ð°Ð½Ð¸ÐµÐ¼ Nginx Ð² ÐºÐ°Ñ‡ÐµÑÑ‚Ð²Ðµ Ð¾Ð±Ñ€Ð°Ñ‚Ð½Ð¾Ð³Ð¾ Ð¿Ñ€Ð¾ÐºÑÐ¸.
 
-### Особенности
-- Аутентификация через Google OAuth 2.0
-- Генерация и валидация JWT токенов
-- Защищенные эндпоинты
-- Интеграция с Nginx
-- Поддержка CORS
+### ÐžÑÐ¾Ð±ÐµÐ½Ð½Ð¾ÑÑ‚Ð¸
+- ÐÑƒÑ‚ÐµÐ½Ñ‚Ð¸Ñ„Ð¸ÐºÐ°Ñ†Ð¸Ñ Ñ‡ÐµÑ€ÐµÐ· Google OAuth 2.0
+- Ð“ÐµÐ½ÐµÑ€Ð°Ñ†Ð¸Ñ Ð¸ Ð²Ð°Ð»Ð¸Ð´Ð°Ñ†Ð¸Ñ JWT Ñ‚Ð¾ÐºÐµÐ½Ð¾Ð²
+- Ð—Ð°Ñ‰Ð¸Ñ‰ÐµÐ½Ð½Ñ‹Ðµ ÑÐ½Ð´Ð¿Ð¾Ð¸Ð½Ñ‚Ñ‹
+- Ð˜Ð½Ñ‚ÐµÐ³Ñ€Ð°Ñ†Ð¸Ñ Ñ Nginx
+- ÐŸÐ¾Ð´Ð´ÐµÑ€Ð¶ÐºÐ° CORS
 
-### Настройка
-1. Установите зависимости:
+### ÐÐ°ÑÑ‚Ñ€Ð¾Ð¹ÐºÐ°
+1. Ð£ÑÑ‚Ð°Ð½Ð¾Ð²Ð¸Ñ‚Ðµ Ð·Ð°Ð²Ð¸ÑÐ¸Ð¼Ð¾ÑÑ‚Ð¸:
 ```bash
 npm install
 ```
 
-2. Настройте переменные окружения:
+2. ÐÐ°ÑÑ‚Ñ€Ð¾Ð¹Ñ‚Ðµ Ð¿ÐµÑ€ÐµÐ¼ÐµÐ½Ð½Ñ‹Ðµ Ð¾ÐºÑ€ÑƒÐ¶ÐµÐ½Ð¸Ñ:
    - Copie o arquivo `.env.example` para `.env`
-   - Preencha as variáveis с своими значениями:
+   - Preencha as variÃ¡veis Ñ ÑÐ²Ð¾Ð¸Ð¼Ð¸ Ð·Ð½Ð°Ñ‡ÐµÐ½Ð¸ÑÐ¼Ð¸:
      ```
      # Server Configuration
      PORT=3001
@@ -329,7 +329,7 @@ npm install
      MONGODB_TEST_URI=mongodb://localhost:27017/user-service-test
 
      # JWT Configuration
-     JWT_SECRET=your-super-secret-jwt-key-change-in-production
+JWT_SECRET=development-only-change-to-a-long-random-secret-before-production
 
      # Google OAuth Configuration
      GOOGLE_CLIENT_ID=your-google-client-id
@@ -337,31 +337,31 @@ npm install
      GOOGLE_CALLBACK_URL=http://localhost:3001/auth/google/callback
      ```
 
-3. Запустите сервис:
+3. Ð—Ð°Ð¿ÑƒÑÑ‚Ð¸Ñ‚Ðµ ÑÐµÑ€Ð²Ð¸Ñ:
 ```bash
 npm run dev
 ```
 
-### Эндпоинты
-- `GET /auth/google` - Инициирует процесс аутентификации Google
-- `GET /auth/google/callback` - Callback для Google OAuth
-- `GET /profile` - Защищенный маршрут, требующий JWT
-- `GET /` - Проверка работоспособности сервиса 
+### Ð­Ð½Ð´Ð¿Ð¾Ð¸Ð½Ñ‚Ñ‹
+- `GET /auth/google` - Ð˜Ð½Ð¸Ñ†Ð¸Ð¸Ñ€ÑƒÐµÑ‚ Ð¿Ñ€Ð¾Ñ†ÐµÑÑ Ð°ÑƒÑ‚ÐµÐ½Ñ‚Ð¸Ñ„Ð¸ÐºÐ°Ñ†Ð¸Ð¸ Google
+- `GET /auth/google/callback` - Callback Ð´Ð»Ñ Google OAuth
+- `GET /profile` - Ð—Ð°Ñ‰Ð¸Ñ‰ÐµÐ½Ð½Ñ‹Ð¹ Ð¼Ð°Ñ€ÑˆÑ€ÑƒÑ‚, Ñ‚Ñ€ÐµÐ±ÑƒÑŽÑ‰Ð¸Ð¹ JWT
+- `GET /` - ÐŸÑ€Ð¾Ð²ÐµÑ€ÐºÐ° Ñ€Ð°Ð±Ð¾Ñ‚Ð¾ÑÐ¿Ð¾ÑÐ¾Ð±Ð½Ð¾ÑÑ‚Ð¸ ÑÐµÑ€Ð²Ð¸ÑÐ°
 
 ## User Service
 
-Serviço de autenticação e gerenciamento de usuários com suporte a OAuth e JWT.
+ServiÃ§o de autenticaÃ§Ã£o e gerenciamento de usuÃ¡rios com suporte a OAuth e JWT.
 
-## Configuração do Ambiente
+## ConfiguraÃ§Ã£o do Ambiente
 
-1. Instale as dependências:
+1. Instale as dependÃªncias:
 ```bash
 npm install
 ```
 
-2. Configure as variáveis de ambiente:
+2. Configure as variÃ¡veis de ambiente:
    - Copie o arquivo `.env.example` para `.env`
-   - Preencha as variáveis com seus valores:
+   - Preencha as variÃ¡veis com seus valores:
      ```
      # Server Configuration
      PORT=3001
@@ -372,7 +372,7 @@ npm install
      MONGODB_TEST_URI=mongodb://localhost:27017/user-service-test
 
      # JWT Configuration
-     JWT_SECRET=your-super-secret-jwt-key-change-in-production
+     JWT_SECRET=development-only-change-to-a-long-random-secret-before-production
 
      # Google OAuth Configuration
      GOOGLE_CLIENT_ID=your-google-client-id
@@ -383,32 +383,32 @@ npm install
 3. Configure o Google OAuth:
    - Acesse o [Google Cloud Console](https://console.cloud.google.com)
    - Crie um novo projeto ou selecione um existente
-   - Vá para "APIs & Services" > "Credentials"
+   - VÃ¡ para "APIs & Services" > "Credentials"
    - Crie uma nova credencial OAuth 2.0
    - Configure as URLs de redirecionamento autorizadas:
      - `http://localhost:3001/auth/google/callback` (desenvolvimento)
-     - `https://seu-dominio.com/auth/google/callback` (produção)
+     - `https://seu-dominio.com/auth/google/callback` (produÃ§Ã£o)
    - Copie o Client ID e Client Secret para o arquivo `.env`
 
-4. Inicie o serviço:
+4. Inicie o serviÃ§o:
 ```bash
 npm run dev
 ```
 
 ### Endpoints
-- `GET /auth/google` - Inicia o processo de autenticação Google
+- `GET /auth/google` - Inicia o processo de autenticaÃ§Ã£o Google
 - `GET /auth/google/callback` - Callback do Google OAuth
 - `GET /profile` - Rota protegida que requer JWT
-- `GET /` - Health check do serviço
+- `GET /` - Health check do serviÃ§o
 
-## Executando o Serviço
+## Executando o ServiÃ§o
 
 ### Desenvolvimento
 ```bash
 npm run dev
 ```
 
-### Produção
+### ProduÃ§Ã£o
 ```bash
 npm run build
 npm start
@@ -421,55 +421,55 @@ npm test
 
 ## Endpoints da API
 
-### Autenticação Local
-- `POST /auth/register` - Registro de novo usuário
+### AutenticaÃ§Ã£o Local
+- `POST /auth/register` - Registro de novo usuÃ¡rio
 - `POST /auth/login` - Login com email/senha
 
-### Autenticação OAuth
-- `GET /auth/google` - Iniciar autenticação Google
+### AutenticaÃ§Ã£o OAuth
+- `GET /auth/google` - Iniciar autenticaÃ§Ã£o Google
 - `GET /auth/google/callback` - Callback do Google OAuth
 
-### Perfil do Usuário
-- `GET /auth/profile` - Obter perfil do usuário (requer autenticação)
-- `DELETE /auth/user` - Deletar usuário (requer autenticação)
+### Perfil do UsuÃ¡rio
+- `GET /auth/profile` - Obter perfil do usuÃ¡rio (requer autenticaÃ§Ã£o)
+- `DELETE /auth/user` - Deletar usuÃ¡rio (requer autenticaÃ§Ã£o)
 
-## Segurança
+## SeguranÃ§a
 
-- Todas as senhas são hasheadas usando bcrypt
-- Tokens JWT são usados para autenticação
-- Suporte a autenticação OAuth 2.0
-- Validação de dados de entrada
-- Proteção contra ataques comuns (CSRF, XSS, etc.)
+- Todas as senhas sÃ£o hasheadas usando bcrypt
+- Tokens JWT sÃ£o usados para autenticaÃ§Ã£o
+- Suporte a autenticaÃ§Ã£o OAuth 2.0
+- ValidaÃ§Ã£o de dados de entrada
+- ProteÃ§Ã£o contra ataques comuns (CSRF, XSS, etc.)
 
 ## Testes
 
-O projeto inclui testes unitários e de integração:
-- Testes do serviço de usuário
-- Testes das rotas de autenticação
-- Testes de integração com MongoDB
+O projeto inclui testes unitÃ¡rios e de integraÃ§Ã£o:
+- Testes do serviÃ§o de usuÃ¡rio
+- Testes das rotas de autenticaÃ§Ã£o
+- Testes de integraÃ§Ã£o com MongoDB
 
 Para executar os testes:
 ```bash
 npm test
 ```
 
-# Serviço de Autenticação de Usuários
+# ServiÃ§o de AutenticaÃ§Ã£o de UsuÃ¡rios
 
-Este serviço fornece funcionalidades de autenticação e gerenciamento de usuários, incluindo autenticação local e OAuth.
+Este serviÃ§o fornece funcionalidades de autenticaÃ§Ã£o e gerenciamento de usuÃ¡rios, incluindo autenticaÃ§Ã£o local e OAuth.
 
-## Configuração
+## ConfiguraÃ§Ã£o
 
-1. Instale as dependências:
+1. Instale as dependÃªncias:
 ```bash
 npm install
 ```
 
-2. Configure as variáveis de ambiente no arquivo `.env`:
+2. Configure as variÃ¡veis de ambiente no arquivo `.env`:
 ```env
 PORT=3000
 NODE_ENV=development
 MONGODB_URI=mongodb://localhost:27017/solid-waffle
-JWT_SECRET=seu-segredo-jwt
+JWT_SECRET=development-only-change-to-a-long-random-secret-before-production
 JWT_EXPIRES_IN=1d
 GOOGLE_CLIENT_ID=seu-client-id-google
 GOOGLE_CLIENT_SECRET=seu-client-secret-google
@@ -478,15 +478,15 @@ GOOGLE_CALLBACK_URL=http://localhost:3000/api/auth/google/callback
 
 ## Endpoints da API
 
-### Autenticação Local
+### AutenticaÃ§Ã£o Local
 
-#### 1. Registro de Usuário
+#### 1. Registro de UsuÃ¡rio
 - **POST** `/auth/register`
 - **Body:**
   ```json
   {
     "email": "usuario@exemplo.com",
-    "name": "Nome do Usuário",
+    "name": "Nome do UsuÃ¡rio",
     "password": "senha123"
   }
   ```
@@ -497,7 +497,7 @@ GOOGLE_CALLBACK_URL=http://localhost:3000/api/auth/google/callback
     "user": {
       "id": "user-id",
       "email": "usuario@exemplo.com",
-      "name": "Nome do Usuário",
+      "name": "Nome do UsuÃ¡rio",
       "provider": "local"
     }
   }
@@ -519,7 +519,7 @@ GOOGLE_CALLBACK_URL=http://localhost:3000/api/auth/google/callback
     "user": {
       "id": "user-id",
       "email": "usuario@exemplo.com",
-      "name": "Nome do Usuário",
+      "name": "Nome do UsuÃ¡rio",
       "provider": "local"
     }
   }
@@ -539,24 +539,24 @@ Authorization: Bearer seu-token-jwt
   {
     "id": "user-id",
     "email": "usuario@exemplo.com",
-    "name": "Nome do Usuário",
+    "name": "Nome do UsuÃ¡rio",
     "provider": "local"
   }
   ```
 
-#### 4. Deletar Usuário
+#### 4. Deletar UsuÃ¡rio
 - **DELETE** `/auth/user`
-- **Resposta (204):** Sem conteúdo
+- **Resposta (204):** Sem conteÃºdo
 
-### Autenticação OAuth
+### AutenticaÃ§Ã£o OAuth
 
 #### 5. Login com Google
 - **GET** `/auth/google`
-- Redireciona para a página de autenticação do Google
+- Redireciona para a pÃ¡gina de autenticaÃ§Ã£o do Google
 
 #### 6. Callback do Google
 - **GET** `/auth/google/callback`
-- Não deve ser chamado diretamente
+- NÃ£o deve ser chamado diretamente
 - **Resposta (200):**
   ```json
   {
@@ -564,7 +564,7 @@ Authorization: Bearer seu-token-jwt
     "user": {
       "id": "user-id",
       "email": "usuario@gmail.com",
-      "name": "Nome do Usuário",
+      "name": "Nome do UsuÃ¡rio",
       "provider": "google",
       "picture": "url-da-foto"
     }
@@ -580,10 +580,10 @@ npm test
 
 ## Testando a API
 
-Você pode usar o arquivo `http-tests.http` para testar a API. Este arquivo contém exemplos de todas as requisições e pode ser usado com a extensão REST Client do VS Code.
+VocÃª pode usar o arquivo `http-tests.http` para testar a API. Este arquivo contÃ©m exemplos de todas as requisiÃ§Ãµes e pode ser usado com a extensÃ£o REST Client do VS Code.
 
 Para usar:
-1. Instale a extensão REST Client no VS Code
+1. Instale a extensÃ£o REST Client no VS Code
 2. Abra o arquivo `http-tests.http`
-3. Clique em "Send Request" acima de cada requisição para testá-la
-4. Após fazer login, copie o token retornado e cole na variável `@authToken` no topo do arquivo 
+3. Clique em "Send Request" acima de cada requisiÃ§Ã£o para testÃ¡-la
+4. ApÃ³s fazer login, copie o token retornado e cole na variÃ¡vel `@authToken` no topo do arquivo

@@ -19,17 +19,17 @@ interface ApiService {
 
     // Project endpoints
     @GET("projects")
-    suspend fun getProjects(): List<Project>
+    suspend fun getProjects(@Header("Authorization") authorization: String): List<Project>
 
     @GET("projects/{id}")
-    suspend fun getProject(@Path("id") id: String): Project
+    suspend fun getProject(@Path("id") id: String, @Header("Authorization") authorization: String): Project
 
     @POST("projects")
-    suspend fun createProject(@Body project: Project): Project
+    suspend fun createProject(@Body project: Project, @Header("Authorization") authorization: String): Project
 
     @PUT("projects/{id}")
-    suspend fun updateProject(@Path("id") id: String, @Body project: Project): Project
+    suspend fun updateProject(@Path("id") id: String, @Body project: Project, @Header("Authorization") authorization: String): Project
 
     @DELETE("projects/{id}")
-    suspend fun deleteProject(@Path("id") id: String)
+    suspend fun deleteProject(@Path("id") id: String, @Header("Authorization") authorization: String)
 }

@@ -3,6 +3,7 @@ import jwt from 'jsonwebtoken';
 import bcrypt from 'bcrypt';
 import { UserService } from '../services/userService';
 import { AuthRequest } from '../middleware/auth';
+import { getJwtSecret } from '../config/jwt';
 
 const userService = new UserService();
 
@@ -23,8 +24,8 @@ export const register = async (req: Request, res: Response) => {
 
         const token = jwt.sign(
             { userId: user._id },
-            process.env.JWT_SECRET || 'your-secret-key',
-            { expiresIn: '24h' }
+            getJwtSecret(),
+            { expiresIn: '24h', algorithm: 'HS256' }
         );
 
         res.status(201).json({
@@ -66,8 +67,8 @@ export const login = async (req: Request, res: Response) => {
 
         const token = jwt.sign(
             { userId: user._id },
-            process.env.JWT_SECRET || 'your-secret-key',
-            { expiresIn: '24h' }
+            getJwtSecret(),
+            { expiresIn: '24h', algorithm: 'HS256' }
         );
 
         res.json({
@@ -131,4 +132,4 @@ export const listUsers = async (req: Request, res: Response) => {
     } catch (error) {
         res.status(500).json({ message: 'Error listing users' });
     }
-}; 
+};

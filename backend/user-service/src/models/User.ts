@@ -6,6 +6,7 @@ export interface IUser extends Document {
     password?: string;
     provider: string;
     providerId?: string;
+    picture?: string;
     createdAt: Date;
 }
 
@@ -34,6 +35,9 @@ const UserSchema = new mongoose.Schema({
         type: String,
         sparse: true
     },
+    picture: {
+        type: String
+    },
     createdAt: {
         type: Date,
         default: Date.now
@@ -45,4 +49,4 @@ UserSchema.index({ email: 1 });
 UserSchema.index({ providerId: 1 });
 UserSchema.index({ provider: 1 });
 
-export default mongoose.model<IUser>('User', UserSchema); 
+export default mongoose.model<IUser>('User', UserSchema);

@@ -2,6 +2,12 @@ import { WebSocketServer, RawData } from "ws";
 import { ExtendedWebSocket } from ".";
 import { Message, MessageProps } from "../models/Message";
 import { redis } from "../config/redis";
+import { bounded } from "../middleware/requestLogger";
+
+function sendWebSocket(ws: ExtendedWebSocket, payload: unknown): void {
+    console.log(JSON.stringify({ event: 'api_websocket_out', timestamp: new Date().toISOString(), payload: bounded(payload) }));
+    ws.send(JSON.stringify(payload));
+}
 
 export async function handleMessage(
     ws: ExtendedWebSocket,
@@ -14,10 +20,8 @@ export async function handleMessage(
 
     try {
         const parsed = JSON.parse(data.toString());
-        console.log("parsed", parsed);
-
         if (typeof parsed !== 'object' || !parsed.type) {
-            ws.send(JSON.stringify({ type: 'error', message: 'Invalid message format' }));
+            sendWebSocket(ws, { type: 'error', message: 'Invalid message format' });
             return;
         }
 
@@ -25,21 +29,22 @@ export async function handleMessage(
         switch (parsed.type) {
             case 'chat':
                 delete parsed.type;
+                ws.currentProject = typeof parsed.projectId === 'string' ? parsed.projectId : undefined;
                 await saveChat(parsed);
                 await broadcastMessage(wss, parsed);
                 console.log("broadcasted");
                 break;
             case 'request_history':
                 const history = await getChatHistory(parsed.projectId);
-                console.log("history", history);
-                ws.send(JSON.stringify({ type: "room_history", project: parsed.projectId, messages: history }));
+                ws.currentProject = typeof parsed.projectId === 'string' ? parsed.projectId : undefined;
+                sendWebSocket(ws, { type: "room_history", project: parsed.projectId, messages: history });
                 break;
             default:
-                ws.send(JSON.stringify({ type: 'error', message: 'Invalid message type', project: parsed.projectId }));
+                sendWebSocket(ws, { type: 'error', message: 'Invalid message type', project: parsed.projectId });
         }
     } catch (err) {
         console.error("Error parsing or handling message:", err);
-        ws.send(JSON.stringify({ type: 'error', message: 'Error parsing message' }));
+        sendWebSocket(ws, { type: 'error', message: 'Error parsing message' });
     }
 }
 
@@ -47,7 +52,7 @@ async function broadcastMessage(wss: WebSocketServer, message: MessageProps) {
     wss.clients.forEach((client) => {
         const ws = client as ExtendedWebSocket;
         if (ws.readyState === ws.OPEN && ws.currentProject === message.projectId) {
-            ws.send(JSON.stringify({ type: "chat", ...message }));
+            sendWebSocket(ws, { type: "chat", ...message });
         }
     });
 }
@@ -68,14 +73,12 @@ async function getChatHistory(projectId: string) {
 
 async function saveChat(message: MessageProps) {
     const key = `chat:${message.projectId}`;
-    console.log("save this: " + message)
-
     // 1. Salva no Redis (ex: como lista de mensagens)
     await redis.rPush(key, JSON.stringify(message));
     await redis.expire(key, 60 * 60 * 24); // opcional: 1 dia de validade
 
     // 2. Salva no MongoDB (persistência real)
-    const saved = await Message.create(message).then(msg => console.log("saved", msg));
+    const saved = await Message.create(message);
     return saved;
 }
 

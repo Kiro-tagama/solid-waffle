@@ -10,8 +10,20 @@ services:
       - "5003"
       - "5004"
       - "5005"
-    # Environment variables are loaded from backend/.env and propagated to all services
-    # Each service reads its own config via process.env in their respective .env files
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      API_LOG_DIR: /app/logs
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in backend/.env}
+      MONGODB_URI: ${USER_MONGODB_URI:-mongodb://mongo:27017/user-service}
+      PROJECT_MONGODB_URI: ${PROJECT_MONGODB_URI:-mongodb://mongo:27017/project-service}
+      TASK_MONGODB_URI: ${TASK_MONGODB_URI:-mongodb://mongo:27017/task-service}
+      PROJECT_SERVICE_URL: ${PROJECT_SERVICE_URL:-http://nginx:5000/project}
+      MONGO_URI: ${CHAT_MONGO_URI:-mongodb://mongo:27017/chat}
+      REDIS_URL: ${CHAT_REDIS_URL:-redis://redis:6379}
+    volumes:
+      - ./logs:/app/logs
+    # Compose loads variable values from backend/.env and passes these explicit
+    # settings to the service processes managed by PM2.
     depends_on:
       mongo:
         condition: service_healthy

@@ -6,9 +6,12 @@ import passport from 'passport';
 import mongoose from 'mongoose';
 import authRoutes from './routes/auth';
 import { configurePassport } from './config/passport';
+import { getJwtSecret } from './config/jwt';
+import { requestLogger } from './middleware/requestLogger';
 
 // Load environment variables
 dotenv.config();
+getJwtSecret();
 
 const app = express();
 const port = process.env.PORT || 3001;
@@ -29,6 +32,7 @@ mongoose.connect(MONGODB_URI)
 // Middleware
 app.use(cors());
 app.use(bodyParser.json());
+app.use(requestLogger);
 app.use(passport.initialize());
 
 // Configure Passport

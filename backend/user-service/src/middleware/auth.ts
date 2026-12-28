@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { UserService } from '../services/userService';
+import { getJwtSecret } from '../config/jwt';
 
 const userService = new UserService();
 
@@ -18,7 +19,11 @@ export const authenticateJWT = async (req: AuthRequest, res: Response, next: Nex
     const token = authHeader.split(' ')[1];
 
     try {
-        const decoded = jwt.verify(token, process.env.JWT_SECRET || 'your-secret-key') as any;
+        const decoded = jwt.verify(token, getJwtSecret(), { algorithms: ['HS256'] }) as { userId?: unknown };
+        if (typeof decoded.userId !== 'string' || decoded.userId.length === 0) {
+            return res.status(401).json({ message: 'Invalid token' });
+        }
+
         const user = await userService.getUserById(decoded.userId);
 
         if (!user) {
@@ -30,4 +35,4 @@ export const authenticateJWT = async (req: AuthRequest, res: Response, next: Nex
     } catch (error) {
         return res.status(401).json({ message: 'Invalid token' });
     }
-}; 
+};

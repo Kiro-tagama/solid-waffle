@@ -4,6 +4,7 @@ import jwt from 'jsonwebtoken';
 import { register, login, deleteUser, getProfile, listUsers } from '../controllers/authController';
 import { authenticateJWT } from '../middleware/auth';
 import { IUser } from '../models/User';
+import { getJwtSecret } from '../config/jwt';
 
 const router = Router();
 
@@ -22,8 +23,8 @@ router.get('/google/callback',
         const user = req.user as IUser;
         const token = jwt.sign(
             { userId: user._id },
-            process.env.JWT_SECRET || 'your-secret-key',
-            { expiresIn: '24h' }
+            getJwtSecret(),
+            { expiresIn: '24h', algorithm: 'HS256' }
         );
         res.json({ token, user });
     }
