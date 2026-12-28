@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.solidwaffleapp.data.model.Project
 import com.example.solidwaffleapp.data.model.Profile
+import com.example.solidwaffleapp.data.model.Notification
 import com.example.solidwaffleapp.data.model.Task
 import com.example.solidwaffleapp.data.repository.ProjectRepository
 import com.example.solidwaffleapp.data.trace.AppTrace
@@ -32,7 +33,13 @@ data class ProjectsUiState(
     val memberActionError: String? = null,
     val creatingTask: Boolean = false,
     val taskCreateError: String? = null,
-    val taskCreateComplete: Boolean = false
+    val taskCreateComplete: Boolean = false,
+    val updatingTaskId: String? = null,
+    val taskUpdateError: String? = null,
+    val taskUpdateComplete: Boolean = false,
+    val notifications: List<Notification> = emptyList(),
+    val notificationsLoading: Boolean = false,
+    val notificationsError: String? = null
 )
 
 class ProjectsViewModel(private val repository: ProjectRepository) : ViewModel() {
@@ -75,9 +82,13 @@ class ProjectsViewModel(private val repository: ProjectRepository) : ViewModel()
             runCatching {
                 if (id == null) repository.createProject(name.trim(), description.trim())
                 else repository.updateProject(id, name.trim(), description.trim())
-            }.onSuccess {
+            }.onSuccess { savedProject ->
                 AppTrace.event("project", if (id == null) "create succeeded" else "update succeeded")
-                _state.value = _state.value.copy(savingProject = false, projectSaveComplete = true)
+                _state.value = _state.value.copy(
+                    selectedProject = if (id == null) _state.value.selectedProject else savedProject,
+                    savingProject = false,
+                    projectSaveComplete = true
+                )
                 loadProjects()
             }.onFailure {
                 AppTrace.event("project", "save failed type=${it.javaClass.simpleName}")
@@ -104,8 +115,12 @@ class ProjectsViewModel(private val repository: ProjectRepository) : ViewModel()
             runCatching { repository.deleteProject(id) }
                 .onSuccess {
                     AppTrace.event("project", "delete succeeded")
-                    _state.value = _state.value.copy(deletingProjectId = null, projectDeleteComplete = true)
-                    loadProjects()
+                    _state.value = _state.value.copy(
+                        projects = _state.value.projects.filterNot { it.id == id },
+                        deletingProjectId = null,
+                        projectDeleteComplete = true,
+                        projectDeleteError = null
+                    )
                 }
                 .onFailure {
                     AppTrace.event("project", "delete failed type=${it.javaClass.simpleName}")
@@ -179,6 +194,94 @@ class ProjectsViewModel(private val repository: ProjectRepository) : ViewModel()
 
     fun clearTaskCreateState() {
         _state.value = _state.value.copy(taskCreateError = null, taskCreateComplete = false)
+    }
+
+    fun updateTask(task: Task, title: String, description: String) {
+        val id = task.id ?: return
+        if (title.isBlank()) {
+            _state.value = _state.value.copy(taskUpdateError = "Informe o título da tarefa.")
+            return
+        }
+        viewModelScope.launch {
+            AppTrace.event("task", "update started")
+            _state.value = _state.value.copy(updatingTaskId = id, taskUpdateError = null, taskUpdateComplete = false)
+            runCatching { repository.updateTask(task.copy(title = title.trim(), description = description.trim())) }
+                .onSuccess { updated ->
+                    AppTrace.event("task", "update succeeded")
+                    _state.value = _state.value.copy(
+                        tasks = _state.value.tasks.map { if (it.id == id) updated else it },
+                        updatingTaskId = null,
+                        taskUpdateComplete = true,
+                        taskUpdateError = null
+                    )
+                }
+                .onFailure {
+                    AppTrace.event("task", "update failed type=${it.javaClass.simpleName}")
+                    _state.value = _state.value.copy(
+                        updatingTaskId = null,
+                        taskUpdateError = it.message ?: "Não foi possível atualizar a tarefa."
+                    )
+                }
+        }
+    }
+
+    fun updateTaskStatus(task: Task, status: com.example.solidwaffleapp.data.model.TaskStatus) {
+        val id = task.id ?: return
+        viewModelScope.launch {
+            AppTrace.event("task", "status update started")
+            _state.value = _state.value.copy(updatingTaskId = id, taskUpdateError = null)
+            runCatching { repository.updateTaskStatus(id, status) }
+                .onSuccess { updated ->
+                    AppTrace.event("task", "status update succeeded")
+                    _state.value = _state.value.copy(
+                        tasks = _state.value.tasks.map { if (it.id == id) updated else it },
+                        updatingTaskId = null,
+                        taskUpdateError = null
+                    )
+                }
+                .onFailure {
+                    AppTrace.event("task", "status update failed type=${it.javaClass.simpleName}")
+                    _state.value = _state.value.copy(
+                        updatingTaskId = null,
+                        taskUpdateError = it.message ?: "Não foi possível alterar o status."
+                    )
+                }
+        }
+    }
+
+    fun clearTaskUpdateState() {
+        _state.value = _state.value.copy(taskUpdateError = null, taskUpdateComplete = false)
+    }
+
+    fun loadNotifications() {
+        if (_state.value.notificationsLoading) return
+        viewModelScope.launch {
+            _state.value = _state.value.copy(notificationsLoading = true, notificationsError = null)
+            runCatching { repository.notifications() }
+                .onSuccess { notifications ->
+                    _state.value = _state.value.copy(notifications = notifications, notificationsLoading = false)
+                }
+                .onFailure {
+                    _state.value = _state.value.copy(
+                        notificationsLoading = false,
+                        notificationsError = it.message ?: "Não foi possível carregar as novidades."
+                    )
+                }
+        }
+    }
+
+    fun markNotificationsRead() {
+        viewModelScope.launch {
+            runCatching { repository.markNotificationsRead() }
+                .onSuccess {
+                    _state.value = _state.value.copy(notifications = _state.value.notifications.map { it.copy(read = true) })
+                }
+                .onFailure {
+                    _state.value = _state.value.copy(
+                        notificationsError = it.message ?: "Não foi possível marcar as novidades como lidas."
+                    )
+                }
+        }
     }
 
     class Factory(private val repository: ProjectRepository) : ViewModelProvider.Factory {

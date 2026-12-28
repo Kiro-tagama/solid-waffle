@@ -1,6 +1,7 @@
 package com.example.solidwaffleapp.data.api
 
 import com.example.solidwaffleapp.data.model.Project
+import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
@@ -24,7 +25,7 @@ interface ProjectApiService {
     suspend fun updateProject(@Header("Authorization") authorization: String, @Path("id") id: String, @Body project: Project): Project
 
     @DELETE("project/{id}")
-    suspend fun deleteProject(@Header("Authorization") authorization: String, @Path("id") id: String)
+    suspend fun deleteProject(@Header("Authorization") authorization: String, @Path("id") id: String): Response<Unit>
 
     @POST("project/{id}/members")
     suspend fun addMember(

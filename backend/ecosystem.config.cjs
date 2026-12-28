@@ -15,7 +15,7 @@ const services = [
   { name: 'project-service', cwd: path.join(__dirname, 'project-service'), port: 5002, mongoUri: 'mongodb://mongo:27017/solid-waffle' },
   { name: 'task-service', cwd: path.join(__dirname, 'task-service'), port: 5003, mongoUri: 'mongodb://mongo:27017/solid-waffle' },
   { name: 'chat-service', cwd: path.join(__dirname, 'chat-service'), port: 5004, mongoUri: 'mongodb://mongo:27017/chat', redisUrl: 'redis://redis:6379' },
-  { name: 'notification-service', cwd: path.join(__dirname, 'notification-service'), port: 5005 },
+  { name: 'notification-service', cwd: path.join(__dirname, 'notification-service'), port: 5005, mongoUri: 'mongodb://mongo:27017/solid-waffle' },
 ];
 
 module.exports = {

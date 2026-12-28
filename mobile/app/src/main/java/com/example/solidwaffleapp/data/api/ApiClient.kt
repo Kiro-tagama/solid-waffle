@@ -29,4 +29,5 @@ object ApiClient {
     val userService: UserApiService = retrofit.create(UserApiService::class.java)
     val projectService: ProjectApiService = retrofit.create(ProjectApiService::class.java)
     val taskService: TaskApiService = retrofit.create(TaskApiService::class.java)
+    val notificationService: NotificationApiService = retrofit.create(NotificationApiService::class.java)
 }

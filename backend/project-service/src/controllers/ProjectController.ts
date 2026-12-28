@@ -2,6 +2,22 @@ import { Response } from 'express';
 import { Project, IProject } from '../models/Project';
 import { AuthRequest } from '../middleware/auth';
 
+async function notifyProjectMember(userId: string, projectId: string) {
+    try {
+        await fetch(`${process.env.NOTIFICATION_SERVICE_URL || 'http://127.0.0.1:5005'}/events/project-added`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'x-service-key': process.env.JWT_SECRET || 'your-secret-key'
+            },
+            body: JSON.stringify({ userId, projectId }),
+            signal: AbortSignal.timeout(2500)
+        });
+    } catch (error) {
+        console.warn('Could not deliver project membership notification', error);
+    }
+}
+
 export class ProjectController {
     // Criar novo projeto
     async create(req: AuthRequest, res: Response) {
@@ -127,6 +143,7 @@ export class ProjectController {
 
             project.members.push(userId);
             await project.save();
+            await notifyProjectMember(userId, project.id);
 
             res.json(project);
         } catch (error) {

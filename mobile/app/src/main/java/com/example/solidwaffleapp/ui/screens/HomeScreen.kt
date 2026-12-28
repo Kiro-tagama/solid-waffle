@@ -1,6 +1,7 @@
 package com.example.solidwaffleapp.ui.screens
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,14 +11,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -28,7 +30,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -36,12 +37,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.solidwaffleapp.data.model.Project
+import com.example.solidwaffleapp.data.model.Notification
+import com.example.solidwaffleapp.ui.components.WaffleButton
+import com.example.solidwaffleapp.ui.components.WaffleTextButton
 import com.example.solidwaffleapp.ui.viewmodels.ProjectsUiState
 import com.example.solidwaffleapp.ui.viewmodels.ProjectsViewModel
 import com.google.gson.JsonPrimitive
@@ -53,6 +59,7 @@ fun HomeScreen(navController: NavController, viewModel: ProjectsViewModel) {
     var showCreateDialog by remember { mutableStateOf(false) }
     var projectToEdit by remember { mutableStateOf<Project?>(null) }
     var projectToDelete by remember { mutableStateOf<Project?>(null) }
+    var showNotifications by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) { viewModel.loadProjects() }
     LaunchedEffect(state.projectSaveComplete) {
@@ -71,6 +78,8 @@ fun HomeScreen(navController: NavController, viewModel: ProjectsViewModel) {
 
     HomeScreenContent(
         state = state,
+        unreadCount = state.notifications.count { !it.read },
+        onOpenNotifications = { showNotifications = true },
         menuExpanded = menuExpanded,
         onMenuExpandedChange = { menuExpanded = it },
         onAddProject = {
@@ -83,6 +92,14 @@ fun HomeScreen(navController: NavController, viewModel: ProjectsViewModel) {
         },
         onProjectClick = { navController.navigate("task/$it") }
     )
+
+    if (showNotifications) {
+        NotificationListDialog(
+            state = state,
+            onDismiss = { showNotifications = false },
+            onMarkRead = { viewModel.markNotificationsRead() }
+        )
+    }
 
     if (showCreateDialog || projectToEdit != null) {
         val project = projectToEdit
@@ -127,6 +144,8 @@ fun HomeScreen(navController: NavController, viewModel: ProjectsViewModel) {
 @Composable
 private fun HomeScreenContent(
     state: ProjectsUiState,
+    unreadCount: Int = 0,
+    onOpenNotifications: () -> Unit = {},
     menuExpanded: Boolean,
     onMenuExpandedChange: (Boolean) -> Unit,
     onAddProject: () -> Unit,
@@ -142,6 +161,25 @@ private fun HomeScreenContent(
                     style = MaterialTheme.typography.headlineMedium,
                     color = MaterialTheme.colorScheme.primary
                 )
+                Box {
+                    IconButton(onClick = onOpenNotifications) {
+                        Icon(Icons.Filled.Notifications, contentDescription = "Novidades")
+                    }
+                    if (unreadCount > 0) {
+                        Surface(
+                            modifier = Modifier.align(Alignment.TopEnd).padding(top = 2.dp, end = 2.dp),
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.error
+                        ) {
+                            Text(
+                                if (unreadCount > 9) "9+" else unreadCount.toString(),
+                                modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
+                                color = MaterialTheme.colorScheme.onError,
+                                style = MaterialTheme.typography.labelSmall
+                            )
+                        }
+                    }
+                }
                 Box {
                     IconButton(onClick = { onMenuExpandedChange(true) }) {
                         Icon(Icons.Filled.MoreVert, contentDescription = "Mais opções")
@@ -186,9 +224,9 @@ private fun HomeScreenContent(
 
 @Composable
 private fun ProjectCard(project: Project, canEdit: Boolean, onClick: () -> Unit, onEdit: () -> Unit) {
-    Card(Modifier.fillMaxWidth()) {
+    Card(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
         Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f).clickable(onClick = onClick)) {
+            Column(Modifier.weight(1f)) {
                 Text(project.name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                 project.description?.takeIf { it.isNotBlank() }?.let {
                     Spacer(Modifier.height(5.dp))
@@ -229,15 +267,60 @@ private fun ProjectDeleteDialog(
             }
         },
         confirmButton = {
-            Button(onClick = onConfirm, enabled = !deleting) {
+            WaffleButton(onClick = onConfirm, enabled = !deleting) {
                 if (deleting) CircularProgressIndicator()
                 else Text("Excluir")
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, enabled = !deleting) { Text("Cancelar") }
+            WaffleTextButton(onClick = onDismiss, enabled = !deleting) { Text("Cancelar") }
         }
     )
+}
+
+@Composable
+private fun NotificationListDialog(
+    state: ProjectsUiState,
+    onDismiss: () -> Unit,
+    onMarkRead: () -> Unit
+) {
+    val unread = state.notifications.any { !it.read }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Novidades") },
+        text = {
+            Column(
+                Modifier.fillMaxWidth().heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                when {
+                    state.notificationsLoading && state.notifications.isEmpty() -> CircularProgressIndicator()
+                    state.notificationsError != null && state.notifications.isEmpty() ->
+                        Text(state.notificationsError, color = MaterialTheme.colorScheme.error)
+                    state.notifications.isEmpty() -> Text("Você está em dia. Nenhuma novidade por enquanto.")
+                    else -> state.notifications.forEach { notification -> NotificationRow(notification) }
+                }
+            }
+        },
+        confirmButton = {
+            if (unread) WaffleTextButton(onClick = { onMarkRead(); onDismiss() }) { Text("Marcar como lidas") }
+        },
+        dismissButton = { WaffleTextButton(onClick = onDismiss) { Text("Fechar") } }
+    )
+}
+
+@Composable
+private fun NotificationRow(notification: Notification) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(notification.message, style = MaterialTheme.typography.bodyMedium)
+            Text(
+                notification.createdAt?.let { java.text.DateFormat.getDateTimeInstance().format(it) } ?: notification.projectName,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
 }
 
 @Composable
@@ -274,7 +357,7 @@ private fun ProjectEditorDialog(
                     maxLines = 4
                 )
                 if (project != null) {
-                    TextButton(onClick = onDelete, enabled = !saving) {
+                    WaffleTextButton(onClick = onDelete, enabled = !saving) {
                         Icon(Icons.Filled.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error)
                         Text("Excluir projeto", color = MaterialTheme.colorScheme.error)
                     }
@@ -283,13 +366,13 @@ private fun ProjectEditorDialog(
             }
         },
         confirmButton = {
-            Button(onClick = { onSave(name, description) }, enabled = !saving && name.isNotBlank()) {
+            WaffleButton(onClick = { onSave(name, description) }, enabled = !saving && name.isNotBlank()) {
                 if (saving) CircularProgressIndicator()
                 else Text(if (project == null) "Criar" else "Salvar")
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, enabled = !saving) { Text("Cancelar") }
+            WaffleTextButton(onClick = onDismiss, enabled = !saving) { Text("Cancelar") }
         }
     )
 }
@@ -301,16 +384,127 @@ private fun HomeScreenPreview() {
         HomeScreenContent(
             state = ProjectsUiState(
                 currentUserId = "user-1",
+                notifications = listOf(com.example.solidwaffleapp.data.model.Notification(
+                    id = "n1", recipientId = "user-1", type = "project_added",
+                    message = "Você foi incluído no projeto Solid Waffle", projectId = "1", projectName = "Solid Waffle"
+                )),
                 projects = listOf(
                     Project(id = "1", name = "Solid Waffle", description = "App de gestão de projetos", owner = com.google.gson.JsonObject().apply { addProperty("_id", "user-1"); addProperty("name", "Rodrigo") }, members = listOf(JsonPrimitive("user-1"))),
                     Project(id = "2", name = "Site institucional", description = "Atualização do site", owner = com.google.gson.JsonObject().apply { addProperty("_id", "user-2"); addProperty("name", "Ana") })
                 )
             ),
+            unreadCount = 1,
             menuExpanded = false,
             onMenuExpandedChange = {},
             onAddProject = {},
             onEditProject = {},
             onProjectClick = {}
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Home vazia")
+@Composable
+private fun HomeEmptyPreview() {
+    MaterialTheme {
+        HomeScreenContent(
+            state = ProjectsUiState(), menuExpanded = false,
+            onMenuExpandedChange = {}, onAddProject = {}, onEditProject = {}, onProjectClick = {}
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Menu da Home aberto")
+@Composable
+private fun HomeMenuPreview() {
+    MaterialTheme {
+        HomeScreenContent(
+            state = ProjectsUiState(), menuExpanded = true,
+            onMenuExpandedChange = {}, onAddProject = {}, onEditProject = {}, onProjectClick = {}
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Home carregando")
+@Composable
+private fun HomeLoadingPreview() {
+    MaterialTheme {
+        HomeScreenContent(
+            state = ProjectsUiState(loading = true), menuExpanded = false,
+            onMenuExpandedChange = {}, onAddProject = {}, onEditProject = {}, onProjectClick = {}
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Home com erro")
+@Composable
+private fun HomeErrorPreview() {
+    MaterialTheme {
+        HomeScreenContent(
+            state = ProjectsUiState(error = "Não foi possível carregar os projetos."), menuExpanded = false,
+            onMenuExpandedChange = {}, onAddProject = {}, onEditProject = {}, onProjectClick = {}
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Card de projeto")
+@Composable
+private fun ProjectCardPreview() {
+    MaterialTheme {
+        ProjectCard(
+            project = Project(id = "1", name = "Solid Waffle", description = "Planejamento do aplicativo", members = listOf(JsonPrimitive("u1"))),
+            canEdit = true, onClick = {}, onEdit = {}
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Adicionar projeto")
+@Composable
+private fun CreateProjectDialogPreview() {
+    MaterialTheme {
+        ProjectEditorDialog(project = null, saving = false, error = null, onDismiss = {}, onSave = { _, _ -> }, onDelete = {})
+    }
+}
+
+@Preview(showBackground = true, name = "Editar projeto")
+@Composable
+private fun EditProjectDialogPreview() {
+    MaterialTheme {
+        ProjectEditorDialog(
+            project = Project(id = "1", name = "Solid Waffle", description = "Planejamento do aplicativo"),
+            saving = false, error = null, onDismiss = {}, onSave = { _, _ -> }, onDelete = {}
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Confirmar exclusão")
+@Composable
+private fun DeleteProjectDialogPreview() {
+    MaterialTheme {
+        ProjectDeleteDialog(
+            project = Project(id = "1", name = "Solid Waffle"), deleting = false,
+            error = null, onDismiss = {}, onConfirm = {}
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Novidades")
+@Composable
+private fun NotificationDialogPreview() {
+    MaterialTheme {
+        NotificationListDialog(
+            state = ProjectsUiState(
+                notifications = listOf(
+                    Notification(
+                        id = "n1", recipientId = "user-1", type = "project_added",
+                        message = "Você foi incluído no projeto Solid Waffle", projectId = "1", projectName = "Solid Waffle"
+                    ),
+                    Notification(
+                        id = "n2", recipientId = "user-1", type = "chat_message",
+                        message = "Nova mensagem de Ana em Solid Waffle", projectId = "1", projectName = "Solid Waffle", read = true
+                    )
+                )
+            ), onDismiss = {}, onMarkRead = {}
         )
     }
 }

@@ -38,6 +38,7 @@ import com.example.solidwaffleapp.data.repository.ProjectRepository
 import com.example.solidwaffleapp.data.store.UserSessionStore
 import com.example.solidwaffleapp.ui.viewmodels.ProjectsViewModel
 import com.example.solidwaffleapp.data.trace.AppTrace
+import kotlinx.coroutines.delay
 
 sealed class Screen(val route: String) {
     data object Login : Screen("login")
@@ -57,16 +58,27 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
                 ApiClient.projectService,
                 ApiClient.taskService,
                 ApiClient.userService,
+                ApiClient.notificationService,
                 UserSessionStore(context)
             )
         )
     )
     val loginState by authViewModel.state.collectAsState()
+    val profile by authViewModel.profile.collectAsState()
     val currentRoute = navController.currentBackStackEntryAsState().value?.destination?.route
     val showScaffold = currentRoute != Screen.Login.route && currentRoute != Screen.Task.route && currentRoute != Screen.Chat.route
 
     LaunchedEffect(currentRoute) {
         currentRoute?.let { AppTrace.event("navigation", "route=$it") }
+    }
+
+    LaunchedEffect(projectsViewModel, profile?.id) {
+        if (profile != null) {
+            while (true) {
+                projectsViewModel.loadNotifications()
+                delay(30_000)
+            }
+        }
     }
 
     LaunchedEffect(authViewModel, navController) {
@@ -101,7 +113,7 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
             }
             composable(Screen.Home.route) { HomeScreen(navController, projectsViewModel) }
             composable(Screen.Profile.route) {
-                ProfileScreen(authViewModel) { authViewModel.logout() }
+                ProfileScreen(authViewModel, projectsViewModel) { authViewModel.logout() }
             }
             composable(Screen.Task.route) { entry ->
                 val projectId = entry.arguments?.getString("projectId").orEmpty()

@@ -137,6 +137,10 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
     val profileLoading = _profileLoading.asStateFlow()
     private val _profileError = MutableStateFlow<String?>(null)
     val profileError = _profileError.asStateFlow()
+    private val _profileSaving = MutableStateFlow(false)
+    val profileSaving = _profileSaving.asStateFlow()
+    private val _profileSaveComplete = MutableStateFlow(false)
+    val profileSaveComplete = _profileSaveComplete.asStateFlow()
 
     private fun authenticate() {
         val form = _state.value
@@ -181,6 +185,38 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
                 .onFailure { _profileError.value = repository.messageFor(it) }
             _profileLoading.value = false
         }
+    }
+
+    fun updateProfile(name: String, email: String) {
+        val cleanName = name.trim()
+        val cleanEmail = email.trim()
+        if (cleanName.length < 3) {
+            _profileError.value = "O nome deve ter pelo menos 3 caracteres."
+            return
+        }
+        if (!Patterns.EMAIL_ADDRESS.matcher(cleanEmail).matches()) {
+            _profileError.value = "Digite um email válido."
+            return
+        }
+        viewModelScope.launch {
+            _profileSaving.value = true
+            _profileError.value = null
+            _profileSaveComplete.value = false
+            runCatching { repository.updateProfile(cleanName, cleanEmail) }
+                .onSuccess {
+                    _profileSaving.value = false
+                    _profileSaveComplete.value = true
+                }
+                .onFailure {
+                    _profileSaving.value = false
+                    _profileError.value = repository.messageFor(it)
+                }
+        }
+    }
+
+    fun clearProfileSaveState() {
+        _profileSaveComplete.value = false
+        _profileError.value = null
     }
 
     fun logout() {
