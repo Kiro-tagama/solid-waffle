@@ -3,7 +3,6 @@ import { handleMessage } from "./handlers";
 
 export interface ExtendedWebSocket extends WebSocket {
     currentProject?: string;
-    currentUserId?: string;
 }
 
 export const startWS = (wsInstance: ExtendedWebSocket, wss: WebSocketServer) => {

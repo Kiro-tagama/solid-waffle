@@ -1,5 +1,4 @@
 import { WebSocketServer, RawData } from "ws";
-import jwt from "jsonwebtoken";
 import { ExtendedWebSocket } from ".";
 import { Message, MessageProps } from "../models/Message";
 import { redis } from "../config/redis";
@@ -25,40 +24,12 @@ export async function handleMessage(
 
         switch (parsed.type) {
             case 'chat':
-                if (!ws.currentUserId || ws.currentProject !== parsed.projectId) {
-                    ws.send(JSON.stringify({ type: 'error', message: 'Not authenticated for this project' }));
-                    return;
-                }
-                parsed.senderId = ws.currentUserId;
                 delete parsed.type;
                 await saveChat(parsed);
                 await broadcastMessage(wss, parsed);
-                void notifyOfflineMembers(wss, parsed);
                 console.log("broadcasted");
                 break;
             case 'request_history':
-                if (typeof parsed.projectId !== 'string' || !parsed.projectId) {
-                    ws.send(JSON.stringify({ type: 'error', message: 'projectId is required' }));
-                    return;
-                }
-                let userId: string | undefined;
-                try {
-                    const decoded = jwt.verify(
-                        String(parsed.token || ''),
-                        process.env.JWT_SECRET || 'your-secret-key'
-                    ) as { userId?: string; id?: string };
-                    userId = decoded.userId || decoded.id;
-                } catch {
-                    ws.send(JSON.stringify({ type: 'error', message: 'Authentication required' }));
-                    return;
-                }
-                if (!userId) {
-                    ws.send(JSON.stringify({ type: 'error', message: 'Authentication required' }));
-                    return;
-                }
-                // Track the authenticated user and room for live delivery and notification filtering.
-                ws.currentProject = parsed.projectId;
-                ws.currentUserId = userId;
                 const history = await getChatHistory(parsed.projectId);
                 console.log("history", history);
                 ws.send(JSON.stringify({ type: "room_history", project: parsed.projectId, messages: history }));
@@ -69,32 +40,6 @@ export async function handleMessage(
     } catch (err) {
         console.error("Error parsing or handling message:", err);
         ws.send(JSON.stringify({ type: 'error', message: 'Error parsing message' }));
-    }
-}
-
-async function notifyOfflineMembers(wss: WebSocketServer, message: MessageProps) {
-    const activeUserIds = [...new Set(Array.from(wss.clients)
-        .map((client) => client as ExtendedWebSocket)
-        .filter((client) => client.readyState === client.OPEN && client.currentProject === message.projectId)
-        .map((client) => client.currentUserId)
-        .filter((userId): userId is string => Boolean(userId)))];
-
-    try {
-        await fetch(`${process.env.NOTIFICATION_SERVICE_URL || 'http://127.0.0.1:5005'}/events/chat-message`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'x-service-key': process.env.JWT_SECRET || 'your-secret-key'
-            },
-            body: JSON.stringify({
-                projectId: message.projectId,
-                senderId: message.senderId,
-                activeUserIds
-            }),
-            signal: AbortSignal.timeout(2500)
-        });
-    } catch (error) {
-        console.warn('Could not deliver chat notifications', error);
     }
 }
 
@@ -117,7 +62,7 @@ async function getChatHistory(projectId: string) {
     }
 
     // Se não estiver no Redis, busca no Mongo
-    const history = await Message.find({ projectId }).sort({ createdAt: 1 }).lean();
+    const history = await Message.find({ projectId }).sort({ timestamp: 1 }).lean();
     return history;
 }
 

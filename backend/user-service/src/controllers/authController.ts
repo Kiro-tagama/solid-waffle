@@ -114,40 +114,6 @@ export const getProfile = async (req: AuthRequest, res: Response) => {
     }
 };
 
-export const updateProfile = async (req: AuthRequest, res: Response) => {
-    try {
-        if (!req.user) {
-            return res.status(401).json({ message: 'Not authenticated' });
-        }
-
-        const name = typeof req.body.name === 'string' ? req.body.name.trim() : '';
-        const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
-        if (name.length < 3 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-            return res.status(400).json({ message: 'A valid name and email are required' });
-        }
-
-        const existing = await userService.getUserByEmail(email);
-        if (existing && existing._id.toString() !== req.user._id.toString()) {
-            return res.status(409).json({ message: 'Email already in use' });
-        }
-
-        req.user.name = name;
-        req.user.email = email;
-        await req.user.save();
-        return res.json({
-            id: req.user._id,
-            name: req.user.name,
-            email: req.user.email,
-            provider: req.user.provider
-        });
-    } catch (error: any) {
-        if (error?.code === 11000) {
-            return res.status(409).json({ message: 'Email already in use' });
-        }
-        return res.status(500).json({ message: 'Error updating profile' });
-    }
-};
-
 export const listUsers = async (req: Request, res: Response) => {
     try {
         const { filter } = req.body;
@@ -165,4 +131,4 @@ export const listUsers = async (req: Request, res: Response) => {
     } catch (error) {
         res.status(500).json({ message: 'Error listing users' });
     }
-};
+}; 

@@ -1,7 +1,7 @@
 import { Request, Response, Router } from 'express';
 import passport from 'passport';
 import jwt from 'jsonwebtoken';
-import { register, login, deleteUser, getProfile, updateProfile, listUsers } from '../controllers/authController';
+import { register, login, deleteUser, getProfile, listUsers } from '../controllers/authController';
 import { authenticateJWT } from '../middleware/auth';
 import { IUser } from '../models/User';
 
@@ -35,7 +35,6 @@ router.post('/login', login);
 
 // Rotas protegidas
 router.get('/profile', authenticateJWT, getProfile);
-router.put('/profile', authenticateJWT, updateProfile);
 router.delete('/user', authenticateJWT, deleteUser);
 
 // Rota para listar usuários com filtro opcional no body
