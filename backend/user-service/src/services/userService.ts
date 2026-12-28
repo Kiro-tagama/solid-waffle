@@ -56,4 +56,15 @@ export class UserService {
     async deleteUser(id: string): Promise<void> {
         await User.findByIdAndDelete(id);
     }
+
+    async listUsers(filter?: { name?: string; email?: string; provider?: string }): Promise<IUser[]> {
+        const query: any = {};
+        if (filter) {
+            if (filter.name) query.name = new RegExp(filter.name, 'i');
+            if (filter.email) query.email = new RegExp(filter.email, 'i');
+            if (filter.provider) query.provider = filter.provider;
+        }
+        // Retorna apenas nome, email e provider (sem password)
+        return User.find(query).select('-password');
+    }
 } 

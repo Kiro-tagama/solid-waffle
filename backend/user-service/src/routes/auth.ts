@@ -1,35 +1,18 @@
-import { NextFunction, Request, Response, Router } from 'express';
+import { Request, Response, Router } from 'express';
 import passport from 'passport';
 import jwt from 'jsonwebtoken';
-import { register, login, deleteUser, getProfile } from '../controllers/authController';
+import { register, login, deleteUser, getProfile, listUsers } from '../controllers/authController';
 import { authenticateJWT } from '../middleware/auth';
 import { IUser } from '../models/User';
 
 const router = Router();
 
-const requireGoogleOAuth = (_req: Request, res: Response, next: NextFunction) => {
-    if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
-        return res.status(503).json({ message: 'Google OAuth is not configured' });
-    }
-    next();
-};
-
-// Rotas locais
-router.post('/register', register);
-router.post('/login', login);
-
-// Rotas protegidas
-router.get('/profile', authenticateJWT, getProfile);
-router.delete('/user', authenticateJWT, deleteUser);
-
-// Rotas OAuth
+// Rotas OAuth - Google
 router.get('/google',
-    requireGoogleOAuth,
     passport.authenticate('google', { scope: ['profile', 'email'] })
 );
 
 router.get('/google/callback',
-    requireGoogleOAuth,
     passport.authenticate('google', { session: false }),
     (req, res) => {
         if (!req.user) {
@@ -45,5 +28,31 @@ router.get('/google/callback',
         res.json({ token, user });
     }
 );
+
+// Rotas locais
+router.post('/register', register);
+router.post('/login', login);
+
+// Rotas protegidas
+router.get('/profile', authenticateJWT, getProfile);
+router.delete('/user', authenticateJWT, deleteUser);
+
+// Rota para listar usuários com filtro opcional no body
+router.post('/users', authenticateJWT, async (req: Request, res: Response) => {
+    try {
+        const result = await listUsers(req, res as Response);
+    } catch (error) {
+        res.status(500).json({ message: 'Error listing users' });
+    }
+});
+
+// Rota para listar perfis (mesma funcionalidade de listar usuários)
+router.post('/profiles', authenticateJWT, async (req: Request, res: Response) => {
+    try {
+        const result = await listUsers(req, res as Response);
+    } catch (error) {
+        res.status(500).json({ message: 'Error listing profiles' });
+    }
+});
 
 export default router;

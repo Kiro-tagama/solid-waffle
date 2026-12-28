@@ -5,13 +5,14 @@ import { UserService } from '../services/userService';
 const userService = new UserService();
 
 export const configurePassport = () => {
-    const clientID = process.env.GOOGLE_CLIENT_ID;
-    const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+    // Google OAuth
+    const googleClientID = process.env.GOOGLE_CLIENT_ID;
+    const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET;
 
-    if (clientID && clientSecret) {
+    if (googleClientID && googleClientSecret) {
         passport.use(new GoogleStrategy({
-            clientID,
-            clientSecret,
+            clientID: googleClientID,
+            clientSecret: googleClientSecret,
             callbackURL: '/auth/google/callback'
         }, async (accessToken, refreshToken, profile, done) => {
             try {

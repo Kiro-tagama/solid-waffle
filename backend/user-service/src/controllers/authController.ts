@@ -112,4 +112,23 @@ export const getProfile = async (req: AuthRequest, res: Response) => {
     } catch (error) {
         res.status(500).json({ message: 'Error getting profile' });
     }
+};
+
+export const listUsers = async (req: Request, res: Response) => {
+    try {
+        const { filter } = req.body;
+
+        if (filter && typeof filter !== 'object') {
+            return res.status(400).json({ message: 'Filter must be an object' });
+        }
+
+        const users = await userService.listUsers(filter || undefined);
+
+        res.json({
+            count: users.length,
+            users
+        });
+    } catch (error) {
+        res.status(500).json({ message: 'Error listing users' });
+    }
 }; 
