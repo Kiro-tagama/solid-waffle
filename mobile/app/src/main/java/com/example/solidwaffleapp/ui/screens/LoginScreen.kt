@@ -124,7 +124,6 @@ fun LoginScreen(
                             { Text("O nome deve ter pelo menos 3 caracteres.") }
                         } else null
                     )
-                    Spacer(Modifier.height(12.dp))
                 }
 
                 OutlinedTextField(
