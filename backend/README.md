@@ -12,7 +12,7 @@ docker compose -f backend/docker-compose.yml up --build -d
 
 The Nginx entrypoint is `http://localhost:5000`. It routes the `/user/`, `/project/`, `/task/`, `/chat/`, and `/notification/` prefixes to the matching service. The services also listen internally on ports 5001 through 5005.
 
-See the [complete URL map](../.agents/reports/project-url-map.md) for public and internal URLs, Android Retrofit calls, mounted routes, declared-but-unavailable Project routes, and runtime probe results.
+See the [complete URL map](./documentation/project-url-map.md) for public and internal URLs, Android Retrofit calls, mounted routes, declared-but-unavailable Project routes, and runtime probe results.
 
 On Windows, run `start.bat` from the repository root.
 
